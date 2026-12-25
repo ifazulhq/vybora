@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import { AuthShell } from "@/components/auth/AuthShell";
+import { SignupForm } from "@/components/auth/AuthForms";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 
 export const metadata: Metadata = {
   title: "Create account",
-  description: "VYBORA sign-up visual shell (Phase 1 preview).",
+  description: "Create your VYBORA account and enter Neon Nexus.",
 };
 
 export default function SignupPage() {
-  return <AuthShell mode="signup" />;
+  return <SignupForm configured={isSupabaseConfigured()} />;
 }

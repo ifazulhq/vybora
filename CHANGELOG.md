@@ -6,6 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Phase 2 — Backend Foundation, Auth & Profiles
+- Merged `feat/landing-experience` into `main` (`c750fa5`).
+- Added `@supabase/supabase-js`, `@supabase/ssr`, and `zod`; removed unused `@eslint/eslintrc`.
+- Added SQL migration `supabase/migrations/20261225000001_phase2_profiles.sql` with `profiles`, `user_preferences`, auto-provisioning trigger, and strict Row Level Security (RLS) policies.
+- Added typed Supabase helpers (`src/lib/supabase/*`), Next.js 16 `src/proxy.ts` session refresh & route protection, and safe env detection.
+- Implemented server-validated auth flows (sign up, sign in, Google OAuth, sign out, forgot/reset password, PKCE `/auth/callback`) with open-redirect sanitization and email-enumeration protection.
+- Built protected Discord-inspired `PlatformShell`, `/dashboard`, and persisted `/settings` profile & privacy editor.
+
 ### Phase 1 — Brand, Design System & Immersive Neon Nexus Landing
 - Scaffolded Next.js 16 App Router with React 19, TypeScript strict mode (`5.9.3`), Tailwind CSS v4, and ESLint 9.
 - Added brand design tokens, `Space Grotesk` / `Inter` / `JetBrains Mono` typography (`next/font/google`), and original V-shaped voxel portal emblem (`VyboraLogo`).
