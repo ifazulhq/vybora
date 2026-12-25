@@ -5,7 +5,11 @@ import { Lock } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { WatchRoomClient } from "@/components/rooms/WatchRoomClient";
 import { StatusBadge } from "@/components/ui/StatePatterns";
-import type { RoomPlaybackStateRow, RoomRole } from "@/types/database";
+import type {
+  RoomPlaybackStateRow,
+  RoomPollVoteRow,
+  RoomRole,
+} from "@/types/database";
 
 export const metadata: Metadata = {
   title: "Watch Room",
@@ -76,6 +80,7 @@ export default async function WatchRoomPage({
     { data: playbackRow },
     { data: participants },
     { data: messages },
+    { data: polls },
   ] = await Promise.all([
     supabase.from("watch_rooms").select("*").eq("id", id).maybeSingle(),
     supabase.from("room_playback_state").select("*").eq("room_id", id).maybeSingle(),
@@ -86,9 +91,26 @@ export default async function WatchRoomPage({
       .eq("room_id", id)
       .order("created_at", { ascending: false })
       .limit(50),
+    supabase
+      .from("room_polls")
+      .select("*")
+      .eq("room_id", id)
+      .order("created_at", { ascending: false })
+      .limit(20),
   ]);
 
   if (!room) notFound();
+
+  const pollList = polls ?? [];
+  const pollIds = pollList.map((p) => p.id);
+  let pollVotes: RoomPollVoteRow[] = [];
+  if (pollIds.length > 0) {
+    const { data: voteRows } = await supabase
+      .from("room_poll_votes")
+      .select("*")
+      .in("poll_id", pollIds);
+    pollVotes = voteRows ?? [];
+  }
 
   const participantList = participants ?? [];
   const myParticipant = participantList.find((p) => p.user_id === user.id);
@@ -131,6 +153,8 @@ export default async function WatchRoomPage({
       initialPlayback={initialPlayback}
       initialParticipants={participantList}
       initialMessages={(messages ?? []).reverse()}
+      initialPolls={pollList}
+      initialPollVotes={pollVotes}
       profileMap={profileMap}
     />
   );

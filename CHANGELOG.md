@@ -6,6 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Live Verification & Polish
+- Verified live `/api/health` (`supabaseConfigured: true`, `livekitConfigured: true`), `/api/livekit/status`, fail-closed `401` on unauthenticated `POST /api/livekit/token`, security headers, public `200` routes, and protected `307` redirects.
+- Expanded `src/lib/supabase/proxy.ts` `PROTECTED_PREFIXES` to cover all 10 platform routes and preserve query strings (e.g., private room `?invite=...`) across login redirects.
+- Updated CSP in `next.config.ts` to include `https://s.ytimg.com` (`script-src`) and `worker-src 'self' blob:` for official YouTube player and WebRTC media workers.
+- Added branded Neon Nexus `src/app/not-found.tsx` and `src/app/error.tsx` boundaries.
+- Wired interactive `RoomPollsPanel` into `WatchRoomClient` (create polls, single vote per user, percentage bars, close poll) completing Phase 8 end-to-end.
+- Added built-in Node unit tests (`tests/core.test.ts`, `pnpm test`) covering YouTube URL parsing, open-redirect sanitization, canonical friendship pairs, and rate limiting.
+
 ### Phase 9 — Admin, Security & Production Hardening
 - Merged `feat/gamification-extras` (Phase 8) into `main` (`f8a05d0`).
 - Added HTTP security headers and scoped Content-Security-Policy in `next.config.ts` (allowing official YouTube IFrame API, Supabase, and LiveKit Cloud).

@@ -1,0 +1,77 @@
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
+import { extractYouTubeVideoId } from "../src/features/watch-rooms/schemas.ts";
+import { sanitizeNextPath } from "../src/features/auth/schemas.ts";
+import { canonicalPair } from "../src/features/social/schemas.ts";
+import { checkRateLimit } from "../src/lib/rate-limit.ts";
+
+describe("extractYouTubeVideoId", () => {
+  it("extracts raw 11-character video IDs", () => {
+    assert.equal(extractYouTubeVideoId("dQw4w9WgXcQ"), "dQw4w9WgXcQ");
+  });
+
+  it("extracts IDs from watch, youtu.be, embed, shorts, and live URLs", () => {
+    assert.equal(
+      extractYouTubeVideoId("https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=42s"),
+      "dQw4w9WgXcQ"
+    );
+    assert.equal(
+      extractYouTubeVideoId("https://youtu.be/dQw4w9WgXcQ?si=abc"),
+      "dQw4w9WgXcQ"
+    );
+    assert.equal(
+      extractYouTubeVideoId("https://www.youtube.com/embed/dQw4w9WgXcQ"),
+      "dQw4w9WgXcQ"
+    );
+    assert.equal(
+      extractYouTubeVideoId("https://youtube.com/shorts/dQw4w9WgXcQ"),
+      "dQw4w9WgXcQ"
+    );
+    assert.equal(
+      extractYouTubeVideoId("https://www.youtube.com/live/dQw4w9WgXcQ"),
+      "dQw4w9WgXcQ"
+    );
+  });
+
+  it("rejects non-YouTube URLs, malformed IDs, and empty strings", () => {
+    assert.equal(extractYouTubeVideoId(""), null);
+    assert.equal(extractYouTubeVideoId("not-an-id"), null);
+    assert.equal(extractYouTubeVideoId("https://evil.com/watch?v=dQw4w9WgXcQ"), null);
+    assert.equal(extractYouTubeVideoId("javascript:alert(1)"), null);
+  });
+});
+
+describe("sanitizeNextPath (open-redirect protection)", () => {
+  it("allows safe relative paths including query strings", () => {
+    assert.equal(sanitizeNextPath("/dashboard"), "/dashboard");
+    assert.equal(
+      sanitizeNextPath("/rooms/123?invite=abc123"),
+      "/rooms/123?invite=abc123"
+    );
+  });
+
+  it("falls back to /dashboard for external or protocol-relative URLs", () => {
+    assert.equal(sanitizeNextPath("//evil.com"), "/dashboard");
+    assert.equal(sanitizeNextPath("https://evil.com/phish"), "/dashboard");
+    assert.equal(sanitizeNextPath(""), "/dashboard");
+    assert.equal(sanitizeNextPath(undefined), "/dashboard");
+  });
+});
+
+describe("canonicalPair", () => {
+  it("returns consistent lexicographic ordering for symmetric friendships", () => {
+    assert.deepEqual(canonicalPair("user-b", "user-a"), ["user-a", "user-b"]);
+    assert.deepEqual(canonicalPair("user-a", "user-b"), ["user-a", "user-b"]);
+  });
+});
+
+describe("checkRateLimit", () => {
+  it("allows requests within limit and blocks once exceeded", () => {
+    const key = `test-rl-${Date.now()}`;
+    assert.equal(checkRateLimit(key, 2, 10_000).allowed, true);
+    assert.equal(checkRateLimit(key, 2, 10_000).allowed, true);
+    const blocked = checkRateLimit(key, 2, 10_000);
+    assert.equal(blocked.allowed, false);
+    assert.ok(blocked.retryAfterSeconds >= 1);
+  });
+});
