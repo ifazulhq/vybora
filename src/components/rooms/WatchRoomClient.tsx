@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
   ArrowLeft,
+  BarChart3,
   Check,
   Copy,
   Lock,
@@ -32,6 +33,7 @@ import {
   updatePlaybackAction,
 } from "@/features/watch-rooms/actions";
 import { YouTubeSyncPlayer } from "@/components/rooms/YouTubeSyncPlayer";
+import { RoomPollsPanel } from "@/components/rooms/RoomPollsPanel";
 import { ReportButton } from "@/components/moderation/ReportModal";
 import { LoadingPanel, StatusBadge } from "@/components/ui/StatePatterns";
 
@@ -60,6 +62,8 @@ import type {
   RoomMessageRow,
   RoomParticipantRow,
   RoomPlaybackStateRow,
+  RoomPollRow,
+  RoomPollVoteRow,
   RoomRole,
   WatchRoomRow,
 } from "@/types/database";
@@ -77,6 +81,8 @@ interface WatchRoomClientProps {
   initialPlayback: RoomPlaybackStateRow;
   initialParticipants: RoomParticipantRow[];
   initialMessages: RoomMessageRow[];
+  initialPolls: RoomPollRow[];
+  initialPollVotes: RoomPollVoteRow[];
   profileMap: Record<string, MemberProfile>;
 }
 
@@ -89,6 +95,8 @@ export function WatchRoomClient({
   initialPlayback,
   initialParticipants,
   initialMessages,
+  initialPolls,
+  initialPollVotes,
   profileMap: initialProfileMap,
 }: WatchRoomClientProps) {
   const [room, setRoom] = useState<WatchRoomRow>(initialRoom);
@@ -99,7 +107,7 @@ export function WatchRoomClient({
   const [profileMap, setProfileMap] =
     useState<Record<string, MemberProfile>>(initialProfileMap);
 
-  const [tab, setTab] = useState<"chat" | "members">("chat");
+  const [tab, setTab] = useState<"chat" | "polls" | "members">("chat");
   const [mediaMode, setMediaMode] = useState<"youtube" | "screenshare" | "voice">(
     "youtube"
   );
@@ -410,7 +418,7 @@ export function WatchRoomClient({
         </div>
 
         <aside className="lg:col-span-4 flex flex-col rounded-2xl border border-border-subtle bg-space overflow-hidden min-h-[420px] max-h-[560px]">
-          <div className="grid grid-cols-2 border-b border-border-subtle bg-void/60">
+          <div className="grid grid-cols-3 border-b border-border-subtle bg-void/60">
             <button
               type="button"
               onClick={() => setTab("chat")}
@@ -424,8 +432,20 @@ export function WatchRoomClient({
             </button>
             <button
               type="button"
+              onClick={() => setTab("polls")}
+              className={`inline-flex items-center justify-center gap-1 py-2.5 text-xs font-medium transition-colors ${
+                tab === "polls"
+                  ? "border-b-2 border-pink text-ice"
+                  : "text-soft hover:text-ice"
+              }`}
+            >
+              <BarChart3 className="h-3.5 w-3.5" />
+              Polls ({initialPolls.length})
+            </button>
+            <button
+              type="button"
               onClick={() => setTab("members")}
-              className={`inline-flex items-center justify-center gap-1.5 py-2.5 text-xs font-medium transition-colors ${
+              className={`inline-flex items-center justify-center gap-1 py-2.5 text-xs font-medium transition-colors ${
                 tab === "members"
                   ? "border-b-2 border-cyan text-ice"
                   : "text-soft hover:text-ice"
@@ -436,7 +456,15 @@ export function WatchRoomClient({
             </button>
           </div>
 
-          {tab === "chat" ? (
+          {tab === "polls" ? (
+            <RoomPollsPanel
+              roomId={room.id}
+              currentUserId={currentUserId}
+              canControl={canControl}
+              polls={initialPolls}
+              votes={initialPollVotes}
+            />
+          ) : tab === "chat" ? (
             <>
               <div className="flex-1 overflow-y-auto p-3 space-y-2.5">
                 {messages.length === 0 ? (

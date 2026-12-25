@@ -71,3 +71,24 @@ export async function votePollAction(formData: FormData): Promise<void> {
   const roomId = String(formData.get("roomId") ?? "");
   if (roomId) revalidatePath(`/rooms/${roomId}`);
 }
+
+export async function closePollAction(formData: FormData): Promise<void> {
+  const pollId = String(formData.get("pollId") ?? "");
+  const roomId = String(formData.get("roomId") ?? "");
+  if (!pollId) return;
+
+  const supabase = await createClient();
+  if (!supabase) return;
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return;
+
+  await supabase
+    .from("room_polls")
+    .update({ is_open: false })
+    .eq("id", pollId);
+
+  if (roomId) revalidatePath(`/rooms/${roomId}`);
+}

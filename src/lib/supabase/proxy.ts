@@ -3,7 +3,18 @@ import { createServerClient } from "@supabase/ssr";
 import type { Database } from "@/types/database";
 import { getSupabasePublicConfig } from "./env";
 
-const PROTECTED_PREFIXES = ["/dashboard", "/settings"];
+const PROTECTED_PREFIXES = [
+  "/dashboard",
+  "/discover",
+  "/rooms",
+  "/watchlists",
+  "/communities",
+  "/friends",
+  "/messages",
+  "/events",
+  "/notifications",
+  "/settings",
+];
 
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({
@@ -47,7 +58,7 @@ export async function updateSession(request: NextRequest) {
   if (isProtected && !user) {
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = "/login";
-    loginUrl.searchParams.set("next", pathname);
+    loginUrl.searchParams.set("next", `${pathname}${request.nextUrl.search}`);
     return NextResponse.redirect(loginUrl);
   }
 
