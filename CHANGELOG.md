@@ -6,6 +6,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Isometric Voxel Redesign & Typography Upgrade
+- Replaced `JetBrains Mono` globally with **`Oxanium`** (SIL OFL futuristic geometric UI/metadata font) and upgraded display headers to **`Pixelify Sans`** (SIL OFL voxel-inspired font) while keeping **`Inter`** for body text and forms (respecting licensing — no proprietary `Mojangles` / `Minecraft Ten`).
+- Rebuilt `src/app/globals.css` with a deep dot-matrix floor (`.dot-matrix-bg`), isometric 3D ↔ Flat card perspective classes, and crisp voxel-framed accents.
+- Redesigned `NeonNexusScene` and `NeonNexusFallback` into an original **isometric voxel diorama world** featuring a framed V-portal monument, plaza fountain, community houses, broadcast tower, voxel trees, floating vivid accent cubes, and a smooth **Isometric ↔ Flat** camera rig.
+- Rebuilt `LandingExperience` with a dramatic opening **Entry** splash screen, fixed left **HUD rail** (active-section tracking, **View: Isometric ↔ Flat** toggle, **Sound On/Off** toggle, **Motion: Full/Low** toggle), and tilt-reactive voxel feature cards.
+- Removed superseded `MarketingHeader.tsx`.
+
 ### Phase 10 — Optional Expansion (Virtual Cinema, Mobile Strategy & Official Embeds)
 - **Additional official media providers:** Added `src/features/watch-rooms/media-providers.ts` and `OfficialEmbedPlayer` supporting official **Vimeo** and **Twitch** (channel & VOD) embeds alongside YouTube (no downloading, proxying, or DRM circumvention). Extended CSP `frame-src` in `next.config.ts`.
 - **Virtual cinema:** Built opt-in, lazy-loaded 3D **Neon Nexus** theater seating (`VirtualCinemaScene` / `VirtualCinemaBackdrop`) with WebGL fallback and reduced-motion support (`VirtualCinemaFallback`), toggled directly inside `WatchRoomClient`.

@@ -46,9 +46,13 @@ function getWebGLSnapshot(): boolean | null {
 
 interface NeonNexusViewportProps {
   reducedMotion: boolean;
+  viewMode?: "isometric" | "flat";
 }
 
-export function NeonNexusViewport({ reducedMotion }: NeonNexusViewportProps) {
+export function NeonNexusViewport({
+  reducedMotion,
+  viewMode = "isometric",
+}: NeonNexusViewportProps) {
   const webglReady = useSyncExternalStore(
     noopSubscribe,
     getWebGLSnapshot,
@@ -70,7 +74,10 @@ export function NeonNexusViewport({ reducedMotion }: NeonNexusViewportProps) {
 
   return (
     <SceneErrorBoundary fallback={<NeonNexusFallback reason="webgl-unavailable" />}>
-      <LazyNeonNexusScene onContextLost={() => setContextLost(true)} />
+      <LazyNeonNexusScene
+        viewMode={viewMode}
+        onContextLost={() => setContextLost(true)}
+      />
     </SceneErrorBoundary>
   );
 }

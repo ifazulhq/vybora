@@ -1,10 +1,18 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
+import { Inter, Oxanium, Pixelify_Sans } from "next/font/google";
 import "./globals.css";
 
-const spaceGrotesk = Space_Grotesk({
+const pixelifySans = Pixelify_Sans({
   subsets: ["latin"],
-  variable: "--font-space-grotesk",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-pixel",
+  display: "swap",
+});
+
+const oxanium = Oxanium({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-oxanium",
   display: "swap",
 });
 
@@ -14,32 +22,27 @@ const inter = Inter({
   display: "swap",
 });
 
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-jetbrains-mono",
-  display: "swap",
-});
-
 export const metadata: Metadata = {
   title: {
     default: "VYBORA — Enter Your World",
     template: "%s | VYBORA",
   },
   description:
-    "Bring people together in Neon Nexus to watch, play, chat, and share experiences in immersive social spaces.",
+    "Bring people together in Neon Nexus to watch, play, chat, and share experiences in immersive voxel social spaces.",
   applicationName: "VYBORA",
   keywords: [
     "VYBORA",
     "Neon Nexus",
     "watch party",
     "social entertainment",
+    "voxel world",
     "synchronized video",
     "communities",
   ],
 };
 
 export const viewport: Viewport = {
-  themeColor: "#080810",
+  themeColor: "#050508",
   colorScheme: "dark",
 };
 
@@ -51,10 +54,10 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable}`}
+      className={`${pixelifySans.variable} ${oxanium.variable} ${inter.variable}`}
       suppressHydrationWarning
     >
-      <body className="min-h-screen bg-void text-ice font-sans antialiased selection:bg-purple/40 selection:text-ice">
+      <body className="min-h-screen bg-void text-ice font-sans antialiased selection:bg-purple/45 selection:text-ice">
         <a href="#main-content" className="skip-link">
           Skip to main content
         </a>

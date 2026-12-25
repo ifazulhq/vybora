@@ -13,7 +13,7 @@ A social entertainment platform set in **Neon Nexus** — bringing friends and c
 - **Universe:** Neon Nexus
 - **Visual direction:** Cinematic Neon (original voxel-inspired city in a futuristic universe)
 - **Palette:** Void Black `#080810` · Deep Space `#11111D` · Obsidian `#1A1929` · Voxel Purple `#914CFF` · Electric Cyan `#00D5FF` · Neon Pink `#FF4FC8` · Ice White `#F5F3FF` · Soft Grey `#9996AE`
-- **Typography:** Space Grotesk (display) · Inter (UI/body) · JetBrains Mono (technical metadata)
+- **Typography:** Pixelify Sans (voxel display headers) · Oxanium (UI labels/metadata — replacing JetBrains Mono) · Inter (body/forms)
 
 ## Planned Technical Baseline
 

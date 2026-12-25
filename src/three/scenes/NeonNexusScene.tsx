@@ -1,235 +1,306 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { useMemo, useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Float } from "@react-three/drei";
 import * as THREE from "three";
 
-interface TowerSpec {
-  x: number;
-  z: number;
-  width: number;
-  height: number;
-  depth: number;
-  stripColor: string;
-}
-
-const VOXEL_PORTAL_BLOCKS: ReadonlyArray<{
+type VoxelCube = {
   pos: [number, number, number];
   scale: [number, number, number];
   color: string;
-  emissive: string;
-}> = [
-  // Left arm of original V-shaped voxel portal
-  { pos: [-2.15, 2.05, 0], scale: [0.85, 0.85, 0.72], color: "#914CFF", emissive: "#6d28d9" },
-  { pos: [-1.45, 1.15, 0], scale: [0.85, 0.85, 0.72], color: "#7f3bf2", emissive: "#5b21b6" },
-  { pos: [-0.8, 0.25, 0], scale: [0.82, 0.82, 0.72], color: "#6d28d9", emissive: "#4c1d95" },
-  // Right arm
-  { pos: [2.15, 2.05, 0], scale: [0.85, 0.85, 0.72], color: "#00D5FF", emissive: "#0284c7" },
-  { pos: [1.45, 1.15, 0], scale: [0.85, 0.85, 0.72], color: "#2cc6f8", emissive: "#0ea5e9" },
-  { pos: [0.8, 0.25, 0], scale: [0.82, 0.82, 0.72], color: "#914CFF", emissive: "#6d28d9" },
-  // Keystone
-  { pos: [0, -0.58, 0], scale: [0.96, 0.72, 0.82], color: "#F5F3FF", emissive: "#914CFF" },
-];
+  emissive?: string;
+  emissiveIntensity?: number;
+};
 
 function seededRandom(seed: number) {
   const x = Math.sin(seed * 9301 + 49297) * 233280;
   return x - Math.floor(x);
 }
 
-function generateCityTowers(): TowerSpec[] {
-  const towers: TowerSpec[] = [];
-  const accentPalette = ["#914CFF", "#00D5FF", "#FF4FC8"];
+/**
+ * Framed VYBORA voxel monument — inspired by crisp architectural voxel splash frames,
+ * built completely from original geometry.
+ */
+function VyboraVoxelFrame() {
+  const blocks = useMemo<VoxelCube[]>(() => {
+    const slate = "#43434f";
+    const dark = "#252432";
+    const list: VoxelCube[] = [];
 
-  for (let i = 0; i < 42; i++) {
-    const side = i % 2 === 0 ? -1 : 1;
-    const band = Math.floor(i / 2);
-    const x = side * (4.2 + seededRandom(i + 11) * 14.5);
-    const z = -2.5 - (band / 21) * 22 - seededRandom(i + 37) * 3;
-    const width = 1.0 + seededRandom(i + 53) * 1.9;
-    const depth = 1.0 + seededRandom(i + 71) * 1.8;
-    const height = 2.4 + seededRandom(i + 97) * 9.5;
-    const stripColor = accentPalette[i % accentPalette.length] ?? "#914CFF";
-    towers.push({ x, z, width, height, depth, stripColor });
-  }
+    // Outer frame rails (top, bottom, left, right)
+    list.push({ pos: [0, 0.35, -2.65], scale: [9.2, 0.7, 0.65], color: slate });
+    list.push({ pos: [0, 0.35, 2.65], scale: [9.2, 0.7, 0.65], color: slate });
+    list.push({ pos: [-4.25, 0.35, 0], scale: [0.7, 0.7, 4.7], color: slate });
+    list.push({ pos: [4.25, 0.35, 0], scale: [0.7, 0.7, 4.7], color: slate });
 
-  return towers;
-}
+    // Original stepped V-portal inside the frame
+    const leftArm: Array<[number, number, string]> = [
+      [-2.4, -1.35, "#FFD23F"],
+      [-1.8, -0.65, slate],
+      [-1.2, 0.05, "#00D5FF"],
+      [-0.6, 0.75, "#914CFF"],
+    ];
+    const rightArm: Array<[number, number, string]> = [
+      [2.4, -1.35, "#FF4FC8"],
+      [1.8, -0.65, slate],
+      [1.2, 0.05, "#2CE59B"],
+      [0.6, 0.75, slate],
+    ];
 
-function InstancedVoxelCity() {
-  const towers = useMemo(() => generateCityTowers(), []);
-  const bodyRef = useRef<THREE.InstancedMesh>(null);
-  const stripRef = useRef<THREE.InstancedMesh>(null);
-
-  useEffect(() => {
-    const body = bodyRef.current;
-    const strip = stripRef.current;
-    if (!body || !strip) return;
-
-    const dummy = new THREE.Object3D();
-    const color = new THREE.Color();
-
-    towers.forEach((tower, i) => {
-      // Matte obsidian monolith body
-      dummy.position.set(tower.x, tower.height / 2 - 4.2, tower.z);
-      dummy.scale.set(tower.width, tower.height, tower.depth);
-      dummy.updateMatrix();
-      body.setMatrixAt(i, dummy.matrix);
-
-      // Subtle vertical emissive beacon strip on front face
-      dummy.position.set(
-        tower.x + (i % 2 === 0 ? 0.22 : -0.22) * tower.width,
-        tower.height * 0.56 - 4.2,
-        tower.z + tower.depth / 2 + 0.04
-      );
-      dummy.scale.set(0.11, tower.height * 0.45, 0.06);
-      dummy.updateMatrix();
-      strip.setMatrixAt(i, dummy.matrix);
-
-      color.set(tower.stripColor);
-      strip.setColorAt(i, color);
+    [...leftArm, ...rightArm].forEach(([x, z, accent]) => {
+      list.push({ pos: [x, 0.45, z], scale: [0.78, 0.9, 0.78], color: dark });
+      list.push({
+        pos: [x, 0.98, z],
+        scale: [0.64, 0.18, 0.64],
+        color: accent,
+        emissive: accent,
+        emissiveIntensity: accent === slate ? 0 : 0.32,
+      });
     });
 
-    body.instanceMatrix.needsUpdate = true;
-    strip.instanceMatrix.needsUpdate = true;
-    if (strip.instanceColor) {
-      strip.instanceColor.needsUpdate = true;
-    }
-  }, [towers]);
+    // Center keystone block
+    list.push({
+      pos: [0, 0.62, 1.4],
+      scale: [0.85, 1.24, 0.85],
+      color: "#F5F3FF",
+      emissive: "#914CFF",
+      emissiveIntensity: 0.25,
+    });
+
+    return list;
+  }, []);
 
   return (
-    <group>
-      <instancedMesh ref={bodyRef} args={[undefined, undefined, towers.length]}>
-        <boxGeometry args={[1, 1, 1]} />
-        <meshStandardMaterial color="#141322" roughness={0.72} metalness={0.28} />
-      </instancedMesh>
-      <instancedMesh ref={stripRef} args={[undefined, undefined, towers.length]}>
-        <boxGeometry args={[1, 1, 1]} />
-        <meshBasicMaterial color="#ffffff" toneMapped={false} />
-      </instancedMesh>
+    <group position={[0, 0, 0]}>
+      {blocks.map((b, i) => (
+        <mesh key={i} position={b.pos} scale={b.scale} castShadow receiveShadow>
+          <boxGeometry args={[1, 1, 1]} />
+          <meshStandardMaterial
+            color={b.color}
+            emissive={b.emissive ?? "#000000"}
+            emissiveIntensity={b.emissiveIntensity ?? 0}
+            roughness={0.58}
+            metalness={0.18}
+          />
+        </mesh>
+      ))}
     </group>
   );
 }
 
-function PortalSculpture() {
-  const coreRef = useRef<THREE.Mesh>(null);
-  const ringRef = useRef<THREE.Mesh>(null);
-
-  useFrame(({ clock }) => {
-    const t = clock.getElapsedTime();
-    if (coreRef.current) {
-      coreRef.current.rotation.y = t * 0.65;
-      coreRef.current.rotation.x = Math.sin(t * 0.45) * 0.25;
-    }
-    if (ringRef.current) {
-      ringRef.current.rotation.z = -t * 0.22;
-    }
-  });
-
+/**
+ * Surrounding original Neon Nexus voxel dioramas: plaza fountain, voxel houses,
+ * broadcast tower, and cinema monolith.
+ */
+function VoxelDioramas() {
   return (
-    <Float speed={1.6} rotationIntensity={0.08} floatIntensity={0.35}>
-      <group position={[0, 1.35, -2.5]}>
-        {VOXEL_PORTAL_BLOCKS.map((block, index) => (
-          <mesh key={index} position={block.pos} scale={block.scale}>
-            <boxGeometry args={[1, 1, 1]} />
-            <meshStandardMaterial
-              color={block.color}
-              emissive={block.emissive}
-              emissiveIntensity={0.65}
-              roughness={0.28}
-              metalness={0.45}
-            />
-          </mesh>
-        ))}
-
-        {/* Floating inner diamond voxel */}
-        <mesh ref={coreRef} position={[0, 1.65, 0.05]}>
-          <octahedronGeometry args={[0.48, 0]} />
+    <group>
+      {/* Plaza fountain (right-back) */}
+      <group position={[7.4, 0, -2.5]}>
+        <mesh position={[0, 0.15, 0]}>
+          <cylinderGeometry args={[1.65, 1.75, 0.3, 8]} />
+          <meshStandardMaterial color="#3b3b49" roughness={0.7} />
+        </mesh>
+        <mesh position={[0, 0.24, 0]}>
+          <cylinderGeometry args={[1.38, 1.38, 0.18, 8]} />
           <meshStandardMaterial
-            color="#FF4FC8"
-            emissive="#FF4FC8"
-            emissiveIntensity={1.15}
-            roughness={0.18}
-            metalness={0.6}
+            color="#00D5FF"
+            emissive="#00D5FF"
+            emissiveIntensity={0.45}
+            roughness={0.25}
           />
         </mesh>
-
-        {/* Subtle geometric halo */}
-        <mesh ref={ringRef} position={[0, 0.9, -0.35]}>
-          <torusGeometry args={[2.85, 0.035, 8, 4]} />
-          <meshBasicMaterial color="#00D5FF" transparent opacity={0.42} />
+        <mesh position={[0, 0.72, 0]}>
+          <boxGeometry args={[0.55, 0.9, 0.55]} />
+          <meshStandardMaterial color="#F5F3FF" roughness={0.4} />
         </mesh>
       </group>
-    </Float>
+
+      {/* Community voxel houses (left-front) */}
+      {[
+        { x: -7.2, z: 2.2, roof: "#914CFF" },
+        { x: -5.4, z: 4.1, roof: "#FF4FC8" },
+      ].map((h, i) => (
+        <group key={i} position={[h.x, 0, h.z]}>
+          <mesh position={[0, 0.55, 0]}>
+            <boxGeometry args={[1.25, 1.1, 1.25]} />
+            <meshStandardMaterial color="#2a293b" roughness={0.7} />
+          </mesh>
+          <mesh position={[0, 1.35, 0]} rotation={[0, Math.PI / 4, 0]}>
+            <coneGeometry args={[1.1, 0.75, 4]} />
+            <meshStandardMaterial color={h.roof} roughness={0.5} />
+          </mesh>
+          <mesh position={[0, 0.45, 0.64]}>
+            <boxGeometry args={[0.28, 0.28, 0.06]} />
+            <meshBasicMaterial color="#FFD23F" />
+          </mesh>
+        </group>
+      ))}
+
+      {/* Broadcast tower (right-front) */}
+      <group position={[6.8, 0, 3.8]}>
+        <mesh position={[0, 1.4, 0]}>
+          <boxGeometry args={[0.42, 2.8, 0.42]} />
+          <meshStandardMaterial color="#3b3b49" roughness={0.55} />
+        </mesh>
+        <mesh position={[0, 2.95, 0]}>
+          <boxGeometry args={[0.34, 0.34, 0.34]} />
+          <meshStandardMaterial
+            color="#2CE59B"
+            emissive="#2CE59B"
+            emissiveIntensity={0.85}
+          />
+        </mesh>
+      </group>
+
+      {/* Voxel trees */}
+      {(
+        [
+          [-8.4, -2.1],
+          [-6.6, -3.5],
+          [4.8, -5.2],
+          [8.6, 0.8],
+        ] as const
+      ).map(([x, z], i) => (
+        <group key={i} position={[x, 0, z]}>
+          <mesh position={[0, 0.32, 0]}>
+            <boxGeometry args={[0.24, 0.64, 0.24]} />
+            <meshStandardMaterial color="#4b3a3a" />
+          </mesh>
+          <mesh position={[0, 0.92, 0]}>
+            <boxGeometry args={[0.76, 0.76, 0.76]} />
+            <meshStandardMaterial color="#2CE59B" roughness={0.75} />
+          </mesh>
+        </group>
+      ))}
+    </group>
   );
 }
 
-function SubtleCameraRig() {
-  const targetRef = useRef({ x: 0, y: 1.2 });
+/**
+ * Floating vivid accent pixel cubes — gentle sinusoidal drift.
+ */
+function FloatingAccentCubes() {
+  const groupRef = useRef<THREE.Group>(null);
+  const cubes = useMemo(() => {
+    const palette = ["#FFD23F", "#00D5FF", "#FF4FC8", "#914CFF", "#2CE59B"];
+    return Array.from({ length: 28 }, (_, i) => ({
+      x: (seededRandom(i + 5) - 0.5) * 20,
+      y: 0.9 + seededRandom(i + 19) * 3.8,
+      z: (seededRandom(i + 31) - 0.5) * 14,
+      size: 0.22 + seededRandom(i + 47) * 0.22,
+      speed: 0.45 + seededRandom(i + 71) * 0.55,
+      phase: seededRandom(i + 83) * Math.PI * 2,
+      color: palette[i % palette.length] ?? "#00D5FF",
+    }));
+  }, []);
+
+  useFrame(({ clock }) => {
+    const g = groupRef.current;
+    if (!g) return;
+    const t = clock.getElapsedTime();
+    g.children.forEach((child, i) => {
+      const spec = cubes[i];
+      if (!spec) return;
+      child.position.y = spec.y + Math.sin(t * spec.speed + spec.phase) * 0.22;
+      child.rotation.y = t * 0.35 + spec.phase;
+    });
+  });
+
+  return (
+    <group ref={groupRef}>
+      {cubes.map((c, i) => (
+        <mesh key={i} position={[c.x, c.y, c.z]}>
+          <boxGeometry args={[c.size, c.size, c.size]} />
+          <meshStandardMaterial
+            color={c.color}
+            emissive={c.color}
+            emissiveIntensity={0.28}
+            roughness={0.4}
+          />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+/**
+ * Smooth camera controller:
+ * - lerps between Isometric diorama angle and Flat overhead view
+ * - responds gently to page scroll & pointer parallax
+ */
+function DioramaCameraRig({ viewMode }: { viewMode: "isometric" | "flat" }) {
+  const posTarget = useRef(new THREE.Vector3(9.5, 10.2, 11.2));
+  const lookTarget = useRef(new THREE.Vector3(0, 0.2, 0));
 
   useFrame(({ camera, pointer }) => {
-    const scrollFactor =
-      typeof window !== "undefined" ? Math.min(window.scrollY / 900, 1) : 0;
+    const scrollProgress =
+      typeof window !== "undefined" ? Math.min(window.scrollY / 2400, 1) : 0;
 
-    targetRef.current.x = THREE.MathUtils.lerp(
-      targetRef.current.x,
-      pointer.x * 1.1,
-      0.04
-    );
-    targetRef.current.y = THREE.MathUtils.lerp(
-      targetRef.current.y,
-      1.35 + pointer.y * 0.45 - scrollFactor * 0.7,
-      0.04
-    );
+    if (viewMode === "flat") {
+      posTarget.current.set(pointer.x * 0.9, 17.5, 0.6 + scrollProgress * 2.2);
+      lookTarget.current.set(0, 0, scrollProgress * 1.4);
+    } else {
+      posTarget.current.set(
+        8.6 + pointer.x * 1.4 - scrollProgress * 3.8,
+        9.4 + pointer.y * 0.6,
+        10.8 - scrollProgress * 1.6
+      );
+      lookTarget.current.set(0, 0.2, scrollProgress * 0.9 - 0.3);
+    }
 
-    camera.position.x = targetRef.current.x;
-    camera.position.y = targetRef.current.y;
-    camera.position.z = 9.2 - scrollFactor * 1.8;
-    camera.lookAt(0, 1.15, -3.5);
+    camera.position.lerp(posTarget.current, 0.055);
+    camera.lookAt(lookTarget.current);
   });
 
   return null;
 }
 
 interface NeonNexusSceneProps {
+  viewMode?: "isometric" | "flat";
   onContextLost: () => void;
 }
 
-export default function NeonNexusScene({ onContextLost }: NeonNexusSceneProps) {
+export default function NeonNexusScene({
+  viewMode = "isometric",
+  onContextLost,
+}: NeonNexusSceneProps) {
   return (
     <Canvas
       dpr={[1, 1.5]}
-      camera={{ position: [0, 1.35, 9.2], fov: 44, near: 0.1, far: 80 }}
+      camera={{ position: [9.5, 10.2, 11.2], fov: 38, near: 0.1, far: 90 }}
       gl={{
         antialias: true,
         powerPreference: "high-performance",
         alpha: true,
       }}
       onCreated={({ gl }) => {
-        const canvas = gl.domElement;
-        const handleLost = (event: Event) => {
-          event.preventDefault();
-          onContextLost();
-        };
-        canvas.addEventListener("webglcontextlost", handleLost, false);
+        gl.domElement.addEventListener(
+          "webglcontextlost",
+          (event) => {
+            event.preventDefault();
+            onContextLost();
+          },
+          false
+        );
       }}
       aria-hidden="true"
     >
-      <color attach="background" args={["#080810"]} />
-      <fog attach="fog" args={["#080810", 10, 34]} />
+      <color attach="background" args={["#050508"]} />
+      <fog attach="fog" args={["#050508", 16, 42]} />
 
-      <ambientLight intensity={0.45} color="#b7a8ff" />
-      <pointLight position={[-6, 6, 4]} intensity={42} color="#914CFF" distance={26} />
-      <pointLight position={[6, 5, 3]} intensity={36} color="#00D5FF" distance={24} />
-      <pointLight position={[0, 2.5, 1.5]} intensity={14} color="#FF4FC8" distance={14} />
+      <ambientLight intensity={0.78} color="#f5f3ff" />
+      <directionalLight position={[10, 18, 12]} intensity={1.45} color="#ffffff" />
+      <pointLight position={[-8, 7, 5]} intensity={32} color="#914CFF" distance={26} />
+      <pointLight position={[8, 6, -4]} intensity={28} color="#00D5FF" distance={24} />
 
-      <InstancedVoxelCity />
-      <PortalSculpture />
+      <gridHelper args={[48, 48, "#222133", "#151420"]} position={[0, -0.02, 0]} />
 
-      {/* Ground grid plane */}
-      <gridHelper args={[64, 36, "#914CFF", "#1f1b38"]} position={[0, -4.18, -8]} />
+      <VyboraVoxelFrame />
+      <VoxelDioramas />
+      <FloatingAccentCubes />
 
-      <SubtleCameraRig />
+      <DioramaCameraRig viewMode={viewMode} />
     </Canvas>
   );
 }

@@ -1,47 +1,51 @@
 @import "tailwindcss";
 
 @theme inline {
-  /* VYBORA Brand Palette */
-  --color-void: #080810;
-  --color-space: #11111d;
-  --color-obsidian: #1a1929;
+  /* VYBORA Neon Nexus + Voxel Diorama Palette */
+  --color-void: #050508;
+  --color-space: #0e0e16;
+  --color-obsidian: #181725;
+  --color-voxel-slate: #3b3b49;
   --color-purple: #914cff;
   --color-cyan: #00d5ff;
   --color-pink: #ff4fc8;
+  --color-gold: #ffd23f;
+  --color-mint: #2ce59b;
   --color-ice: #f5f3ff;
-  --color-soft: #9996ae;
+  --color-soft: #9c98b3;
 
   /* Semantic surfaces & borders */
   --color-surface-elevated: #222038;
-  --color-border-subtle: rgba(245, 243, 255, 0.1);
-  --color-border-strong: rgba(245, 243, 255, 0.18);
-  --color-border-purple: rgba(145, 76, 255, 0.45);
-  --color-border-cyan: rgba(0, 213, 255, 0.4);
+  --color-border-subtle: rgba(245, 243, 255, 0.11);
+  --color-border-strong: rgba(245, 243, 255, 0.22);
+  --color-border-purple: rgba(145, 76, 255, 0.52);
+  --color-border-cyan: rgba(0, 213, 255, 0.45);
 
   /* Semantic states */
   --color-success: #2ce59b;
-  --color-warning: #ffbe4f;
-  --color-danger: #ff5470;
+  --color-warning: #ffd23f;
+  --color-danger: #ff4f6d;
 
-  /* Typography */
-  --font-display: var(--font-space-grotesk), "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  /* Typography — Zero monospace developer fonts anywhere */
+  --font-display: var(--font-pixel), "Pixelify Sans", ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-inter), "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains-mono), "JetBrains Mono", ui-monospace, monospace;
+  /* Every existing font-mono label/badge/HUD now renders in Oxanium */
+  --font-mono: var(--font-oxanium), "Oxanium", ui-sans-serif, system-ui, sans-serif;
 }
 
 :root {
   color-scheme: dark;
-  background-color: #080810;
+  background-color: #050508;
   color: #f5f3ff;
 }
 
 html {
   scroll-behavior: smooth;
-  background-color: #080810;
+  background-color: #050508;
 }
 
 body {
-  background-color: #080810;
+  background-color: #050508;
   color: #f5f3ff;
   font-family: var(--font-sans);
   overflow-x: hidden;
@@ -57,48 +61,78 @@ body {
 
 /* Subtle custom scrollbars */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #080810;
+  background: #050508;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #222038;
-  border-radius: 9999px;
+  background: #2b293f;
 }
 
 ::-webkit-scrollbar-thumb:hover {
   background: #914cff;
 }
 
-/* Atmospheric grid overlay */
+/* Signature voxel square dot-matrix floor inspired by isometric diorama UI */
+.dot-matrix-bg {
+  background-color: #050508;
+  background-image: radial-gradient(rgba(156, 152, 179, 0.22) 1.25px, transparent 1.25px);
+  background-size: 20px 20px;
+}
+
 .nexus-grid {
   background-image:
-    linear-gradient(to right, rgba(145, 76, 255, 0.07) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(0, 213, 255, 0.05) 1px, transparent 1px);
-  background-size: 56px 56px;
+    linear-gradient(to right, rgba(145, 76, 255, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 213, 255, 0.06) 1px, transparent 1px);
+  background-size: 48px 48px;
 }
 
 .nexus-radial-mask {
-  mask-image: radial-gradient(ellipse 75% 65% at 50% 45%, #000 35%, transparent 100%);
-  -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 45%, #000 35%, transparent 100%);
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 45%, #000 35%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 45%, #000 35%, transparent 100%);
 }
 
-/* Controlled neon accents — restrained for readability */
+/* Crisp isometric 3D <-> Flat editorial transform */
+.iso-stage {
+  perspective: 1800px;
+  transform-style: preserve-3d;
+}
+
+.iso-card-tilted {
+  transform: rotateX(14deg) rotateY(-12deg) rotateZ(-2deg);
+  transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms ease;
+}
+
+.iso-card-tilted:hover {
+  transform: rotateX(6deg) rotateY(-4deg) rotateZ(0deg) translateY(-4px);
+}
+
+.iso-card-flat {
+  transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg);
+  transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms ease;
+}
+
+/* Controlled neon & voxel frame accents */
 .portal-glow {
   box-shadow:
-    0 0 0 1px rgba(145, 76, 255, 0.35),
-    0 18px 60px -18px rgba(145, 76, 255, 0.45),
-    0 0 80px -30px rgba(0, 213, 255, 0.3);
+    0 0 0 1px rgba(145, 76, 255, 0.42),
+    0 20px 60px -20px rgba(145, 76, 255, 0.45),
+    0 0 80px -32px rgba(0, 213, 255, 0.32);
 }
 
 .cyan-edge {
   box-shadow:
-    0 0 0 1px rgba(0, 213, 255, 0.32),
-    0 12px 40px -16px rgba(0, 213, 255, 0.38);
+    0 0 0 1px rgba(0, 213, 255, 0.36),
+    0 14px 42px -18px rgba(0, 213, 255, 0.38);
+}
+
+.voxel-frame {
+  border: 2px solid rgba(245, 243, 255, 0.22);
+  box-shadow: 6px 6px 0 0 rgba(145, 76, 255, 0.28);
 }
 
 /* Skip link for keyboard navigation */
@@ -109,9 +143,9 @@ body {
   z-index: 100;
   padding: 0.625rem 1rem;
   background: #00d5ff;
-  color: #080810;
-  font-weight: 600;
-  border-radius: 0.5rem;
+  color: #050508;
+  font-family: var(--font-mono);
+  font-weight: 700;
   transition: top 150ms ease;
 }
 
@@ -125,6 +159,11 @@ body {
     scroll-behavior: auto;
   }
 
+  .iso-card-tilted,
+  .iso-card-tilted:hover {
+    transform: none !important;
+  }
+
   *,
   *::before,
   *::after {
@@ -136,6 +175,11 @@ body {
 
 html[data-reduced-motion="true"] {
   scroll-behavior: auto;
+}
+
+html[data-reduced-motion="true"] .iso-card-tilted,
+html[data-reduced-motion="true"] .iso-card-tilted:hover {
+  transform: none !important;
 }
 
 html[data-reduced-motion="true"] *,
