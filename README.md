@@ -79,6 +79,7 @@ Dependencies are added only in the phase that requires them.
 ## Documentation
 
 - [Architecture Notes](docs/architecture.md)
+- [Realtime Media & Load Testing](docs/realtime-load-testing.md)
 - [Environment Variables](.env.example)
 - [Changelog](CHANGELOG.md)
 
