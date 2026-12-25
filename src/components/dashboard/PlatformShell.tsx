@@ -22,6 +22,7 @@ import {
 import { signOutAction } from "@/features/auth/actions";
 import { VyboraWordmark } from "@/components/brand/VyboraLogo";
 import { VoxelRouteTransition } from "@/components/navigation/VoxelRouteTransition";
+import { SidebarVoxelBackdrop } from "@/three/scenes/SidebarVoxelBackdrop";
 import type { ProfileStatus } from "@/types/database";
 
 interface PlatformShellProps {
@@ -74,32 +75,32 @@ const ACCENT_STYLE: Record<
 > = {
   purple: {
     color: "#914CFF",
-    bg: "bg-purple/18",
-    border: "border-purple/60",
+    bg: "bg-purple/22",
+    border: "border-purple/70",
     icon: "text-purple",
   },
   cyan: {
     color: "#00D5FF",
-    bg: "bg-cyan/14",
-    border: "border-cyan/60",
+    bg: "bg-cyan/18",
+    border: "border-cyan/70",
     icon: "text-cyan",
   },
   gold: {
     color: "#FFD23F",
-    bg: "bg-gold/14",
-    border: "border-gold/60",
+    bg: "bg-gold/18",
+    border: "border-gold/70",
     icon: "text-gold",
   },
   mint: {
     color: "#2CE59B",
-    bg: "bg-mint/14",
-    border: "border-mint/60",
+    bg: "bg-mint/18",
+    border: "border-mint/70",
     icon: "text-mint",
   },
   pink: {
     color: "#FF4FC8",
-    bg: "bg-pink/14",
-    border: "border-pink/60",
+    bg: "bg-pink/18",
+    border: "border-pink/70",
     icon: "text-pink",
   },
 };
@@ -116,56 +117,61 @@ function SidebarContent({
   username,
   email,
   status,
-  pathname,
+  activePath,
   unreadNotifications,
+  onSelectRoute,
   onNavigate,
 }: {
   displayName: string;
   username: string | null;
   email: string;
   status: ProfileStatus;
-  pathname: string;
+  activePath: string;
   unreadNotifications: number;
+  onSelectRoute: (href: string) => void;
   onNavigate?: () => void;
 }) {
   return (
-    <div className="dot-matrix-bg relative flex h-full flex-col justify-between bg-[#080812]">
+    <div className="relative flex h-full flex-col justify-between overflow-hidden">
+      {/* Dedicated animated 3D floating voxel background — clearly distinct from pages! */}
+      <SidebarVoxelBackdrop />
+
       {/* Animated vertical neon conduit seam separating sidebar from workspace */}
       <div
         aria-hidden="true"
-        className="voxel-conduit-seam pointer-events-none absolute right-0 top-0 bottom-0 w-[2px] opacity-75"
+        className="voxel-conduit-seam pointer-events-none absolute right-0 top-0 bottom-0 z-20 w-[2px] opacity-85"
       />
 
-      <div className="flex flex-col overflow-y-auto p-4">
+      <div className="relative z-10 flex flex-1 flex-col overflow-y-auto px-3.5 py-3.5">
         {/* Framed VYBORA portal badge linking back to live 3D features */}
         <Link
           href="/?entered=true#statement"
           onClick={onNavigate}
           title="Return to VYBORA 3D features"
-          className="group inline-flex items-center justify-between border-2 border-[#36354a] bg-void/90 px-3 py-2.5 transition-all duration-200 hover:border-cyan hover:shadow-[4px_4px_0_0_rgba(0,213,255,0.28)]"
+          className="group inline-flex items-center justify-between border-2 border-[#48446b] bg-void/85 px-3 py-2 backdrop-blur-xs transition-all duration-200 hover:border-cyan hover:shadow-[4px_4px_0_0_rgba(0,213,255,0.3)]"
         >
           <VyboraWordmark size="sm" showTagline />
           <span
             aria-hidden="true"
-            className="h-2 w-2 bg-cyan animate-pixel-shimmer opacity-80 group-hover:opacity-100"
+            className="h-2 w-2 bg-cyan animate-pixel-shimmer opacity-85 group-hover:opacity-100"
           />
         </Link>
 
-        {/* Grouped tactile voxel navigation slots */}
-        <nav aria-label="Platform" className="mt-6 space-y-5">
+        {/* Grouped tactile voxel navigation slots (compact so all 10 fit comfortably) */}
+        <nav aria-label="Platform" className="mt-4 space-y-3">
           {NAV_GROUPS.map((section) => (
-            <div key={section.group} className="space-y-1.5">
-              <p className="flex items-center gap-2 px-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-soft/70">
-                <span className="h-1 w-2 bg-border-strong" aria-hidden="true" />
+            <div key={section.group} className="space-y-1">
+              <p className="flex items-center gap-2 px-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-ice/55">
+                <span className="h-1 w-2 bg-cyan/50" aria-hidden="true" />
                 {section.group}
               </p>
 
-              <div className="space-y-1">
+              <div className="space-y-0.5">
                 {section.items.map((item) => {
                   const active =
-                    pathname === item.href ||
+                    activePath === item.href ||
                     (item.href !== "/dashboard" &&
-                      pathname.startsWith(`${item.href}/`));
+                      activePath.startsWith(`${item.href}/`));
                   const Icon = item.icon;
                   const style = ACCENT_STYLE[item.accent];
                   const showBadge =
@@ -175,21 +181,24 @@ function SidebarContent({
                     <Link
                       key={item.href}
                       href={item.href}
-                      onClick={onNavigate}
-                      className={`group relative flex items-center justify-between gap-2 px-2.5 py-2 text-sm font-medium transition-transform duration-150 hover:translate-x-1 ${
-                        active ? "text-ice" : "text-soft hover:text-ice"
+                      onClick={() => {
+                        onSelectRoute(item.href);
+                        onNavigate?.();
+                      }}
+                      className={`group relative flex items-center justify-between gap-2 px-2 py-1.5 text-[13px] font-mono font-medium transition-transform duration-100 hover:translate-x-1 ${
+                        active ? "text-ice" : "text-ice/75 hover:text-ice"
                       }`}
                     >
-                      {/* Sliding active voxel inventory slot */}
+                      {/* Instant sliding active voxel inventory slot */}
                       {active ? (
                         <motion.span
                           layoutId="voxel-nav-active"
                           transition={{
                             type: "spring",
-                            stiffness: 380,
-                            damping: 30,
+                            stiffness: 520,
+                            damping: 32,
                           }}
-                          className={`absolute inset-0 border-2 ${style.bg} ${style.border}`}
+                          className={`absolute inset-0 border-2 backdrop-blur-xs ${style.bg} ${style.border}`}
                           style={{
                             boxShadow: `3px 3px 0 0 rgba(8,8,16,0.9), 0 0 18px -6px ${style.color}`,
                           }}
@@ -204,20 +213,20 @@ function SidebarContent({
                           />
                         </motion.span>
                       ) : (
-                        <span className="absolute inset-0 border border-transparent bg-transparent transition-colors group-hover:border-border-subtle group-hover:bg-space/70" />
+                        <span className="absolute inset-0 border border-transparent bg-transparent transition-colors group-hover:border-ice/15 group-hover:bg-void/45" />
                       )}
 
                       <span className="relative z-10 flex items-center gap-2.5">
                         <span
                           className={`flex h-6 w-6 items-center justify-center border transition-colors ${
                             active
-                              ? `${style.border} bg-void/80 ${style.icon}`
-                              : "border-border-subtle bg-void/50 text-soft group-hover:text-ice"
+                              ? `${style.border} bg-void/85 ${style.icon}`
+                              : "border-ice/12 bg-void/55 text-soft group-hover:text-ice"
                           }`}
                         >
                           <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                         </span>
-                        <span className={active ? "font-semibold" : undefined}>
+                        <span className={active ? "font-bold tracking-wide" : "tracking-wide"}>
                           {item.label}
                         </span>
                       </span>
@@ -247,12 +256,12 @@ function SidebarContent({
       </div>
 
       {/* Bottom framed voxel user dock */}
-      <div className="border-t border-border-subtle bg-void/85 p-3">
-        <div className="flex items-center gap-2.5 border border-border-strong bg-space/90 px-2.5 py-2">
-          <div className="relative flex h-9 w-9 shrink-0 items-center justify-center border-2 border-purple/55 bg-purple/25 font-display text-base font-bold text-ice">
+      <div className="relative z-10 border-t border-ice/12 bg-void/80 p-3 backdrop-blur-xs">
+        <div className="flex items-center gap-2.5 border border-ice/20 bg-space/90 px-2.5 py-2">
+          <div className="relative flex h-8 w-8 shrink-0 items-center justify-center border-2 border-purple/60 bg-purple/25 font-display text-sm font-bold text-ice">
             {(displayName || email).slice(0, 1).toUpperCase()}
             <span
-              className={`absolute -bottom-1 -right-1 h-3 w-3 border-2 border-void ${STATUS_DOT[status]}`}
+              className={`absolute -bottom-1 -right-1 h-2.5 w-2.5 border-2 border-void ${STATUS_DOT[status]}`}
               aria-label={`Status: ${status}`}
             />
           </div>
@@ -291,6 +300,31 @@ export function PlatformShell({
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  // Instant click-triggered state so shutter & active slot react in 0ms
+  const [pendingNav, setPendingNav] = useState<{
+    href: string;
+    lastPathname: string;
+    tick: number;
+  }>({
+    href: pathname,
+    lastPathname: pathname,
+    tick: 0,
+  });
+
+  // Clear pending target as soon as Next.js completes navigation
+  const activePath =
+    pendingNav.lastPathname === pathname ? pendingNav.href : pathname;
+
+  const handleSelectRoute = (href: string) => {
+    setPendingNav((prev) => ({
+      href,
+      lastPathname: pathname,
+      tick: prev.tick + 1,
+    }));
+  };
+
+  const transitionKey = `${activePath}-${pendingNav.tick}`;
+
   return (
     <div className="dot-matrix-bg min-h-screen bg-void text-ice flex">
       <aside className="hidden w-64 shrink-0 md:block">
@@ -300,8 +334,9 @@ export function PlatformShell({
             username={username}
             email={email}
             status={status}
-            pathname={pathname}
+            activePath={activePath}
             unreadNotifications={unreadNotifications}
+            onSelectRoute={handleSelectRoute}
           />
         </div>
       </aside>
@@ -314,8 +349,9 @@ export function PlatformShell({
               username={username}
               email={email}
               status={status}
-              pathname={pathname}
+              activePath={activePath}
               unreadNotifications={unreadNotifications}
+              onSelectRoute={handleSelectRoute}
               onNavigate={() => setMobileOpen(false)}
             />
           </div>
@@ -348,7 +384,7 @@ export function PlatformShell({
         </header>
 
         <main id="main-content" className="mx-auto w-full max-w-6xl flex-1 p-5 sm:p-8">
-          <VoxelRouteTransition pathname={pathname}>
+          <VoxelRouteTransition pathname={activePath} transitionKey={transitionKey}>
             {children}
           </VoxelRouteTransition>
         </main>

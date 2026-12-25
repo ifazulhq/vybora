@@ -7,6 +7,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## [Unreleased]
 
 ### Isometric Voxel Redesign & Typography Upgrade
+- Added a dedicated animated 3D sidebar backdrop (`SidebarVoxelBackdrop` + `SidebarVoxelScene`) with rising neon voxel blocks, tilting perspective depth wire-grid, pixel-tile texture, and deep indigo-obsidian gradient so the sidebar visually stands apart from the dot-matrix page background (cached WebGL probe, error boundary, and reduced-motion support).
+- Switched `VoxelRouteTransition` to instant click-triggered state (`transitionKey`) in `PlatformShell` so the diagonal voxel shutter wave (`8×4`, ~180ms total), active slot spring slide, and destination badge flash fire immediately on click with zero perceived lag; tightened sidebar spacing so all 10 nav items fit cleanly without scrolling.
+- Unified button typography site-wide to **`Oxanium`** (`--font-mono`) via `@layer base` rules on `button`, `[role="button"]`, submit/button inputs, and `select` in `globals.css`, plus `font-mono font-semibold tracking-wide` in `Button.tsx` (`<Button>` and `<ButtonLink>`).
 - Redesigned `PlatformShell` sidebar into a creative voxel portal rail grouped by `Portal`, `Theater`, `Crew`, and `System`, with an animated vertical neon conduit seam, per-route voxel accent colors, sliding `layoutId` bevelled active slot, and framed voxel user dock.
 - Added `VoxelRouteTransition` — a snappy diagonal voxel block-shutter wave + destination flash badge + stepped page entrance on every sidebar route change (respects `prefers-reduced-motion`).
 - Built `VoxelTiltCard` (3D spring hover tilt, upward float lift, cursor-tracking neon radial glow, and glowing voxel corner pixels) and applied it to every card on `/dashboard`.

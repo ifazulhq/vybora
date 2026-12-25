@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
 import { useMotionPreference } from "@/hooks/useMotionPreference";
 
 const ROUTE_COLORS = [
@@ -26,7 +26,7 @@ const ROUTE_LABELS: Record<string, { title: string; color: string }> = {
 };
 
 const COLS = 8;
-const ROWS = 5;
+const ROWS = 4;
 
 function getRouteMeta(pathname: string) {
   const match = Object.entries(ROUTE_LABELS).find(
@@ -36,15 +36,17 @@ function getRouteMeta(pathname: string) {
 }
 
 /**
- * Playful, ultra-snappy voxel block-shutter portal transition whenever switching
- * sidebar routes — inspired by crisp block-building aesthetics while remaining
- * 100% original to VYBORA. Calm instant cut under prefers-reduced-motion.
+ * Ultra-snappy voxel block-shutter portal transition triggered immediately on click
+ * (`transitionKey` = `${targetHref}-${tick}`), so transitions fire with 0ms perceived lag
+ * the instant a user clicks any sidebar route!
  */
 export function VoxelRouteTransition({
   pathname,
+  transitionKey,
   children,
 }: {
   pathname: string;
+  transitionKey: string;
   children: React.ReactNode;
 }) {
   const { reducedMotion } = useMotionPreference();
@@ -55,9 +57,9 @@ export function VoxelRouteTransition({
       Array.from({ length: COLS * ROWS }, (_, idx) => {
         const col = idx % COLS;
         const row = Math.floor(idx / COLS);
-        const delay = (col + row) * 0.018;
+        const delay = (col + row) * 0.008;
         const color = ROUTE_COLORS[(idx * 3 + row) % ROUTE_COLORS.length] ?? "#914CFF";
-        return { idx, col, row, delay, color };
+        return { idx, delay, color };
       }),
     []
   );
@@ -68,46 +70,41 @@ export function VoxelRouteTransition({
 
   return (
     <div className="relative">
-      {/* Crisp stepped voxel wave overlay on route switch (non-blocking) */}
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={`shutter-${pathname}`}
-          aria-hidden="true"
-          className="pointer-events-none fixed inset-0 z-40 grid md:left-64"
-          style={{
-            gridTemplateColumns: `repeat(${COLS}, 1fr)`,
-            gridTemplateRows: `repeat(${ROWS}, 1fr)`,
-          }}
-          initial="in"
-          animate="out"
-          exit={{ opacity: 0 }}
-        >
-          {tiles.map((t) => (
-            <motion.div
-              key={t.idx}
-              style={{
-                backgroundColor: t.idx % 3 === 0 ? meta.color : "#0b0b14",
-                border: "1px solid rgba(245,243,255,0.06)",
-              }}
-              initial={{ opacity: 0.78, scale: 1 }}
-              animate={{ opacity: 0, scale: 0.35 }}
-              transition={{
-                duration: 0.28,
-                delay: t.delay,
-                ease: [0.22, 1, 0.36, 1],
-              }}
-            />
-          ))}
-        </motion.div>
-      </AnimatePresence>
-
-      {/* Brief top voxel route banner flash */}
-      <motion.div
-        key={`flash-${pathname}`}
+      {/* Instant fast diagonal voxel wave (~180ms total) */}
+      <div
+        key={`shutter-${transitionKey}`}
         aria-hidden="true"
-        initial={{ opacity: 0.95, y: -12 }}
-        animate={{ opacity: 0, y: -22 }}
-        transition={{ duration: 0.65, delay: 0.16, ease: "easeOut" }}
+        className="pointer-events-none fixed inset-0 z-40 grid md:left-64"
+        style={{
+          gridTemplateColumns: `repeat(${COLS}, 1fr)`,
+          gridTemplateRows: `repeat(${ROWS}, 1fr)`,
+        }}
+      >
+        {tiles.map((t) => (
+          <motion.div
+            key={t.idx}
+            style={{
+              backgroundColor: t.idx % 3 === 0 ? meta.color : "#0b0b18",
+              border: "1px solid rgba(245,243,255,0.06)",
+            }}
+            initial={{ opacity: 0.72, scale: 1 }}
+            animate={{ opacity: 0, scale: 0.25 }}
+            transition={{
+              duration: 0.16,
+              delay: t.delay,
+              ease: "easeOut",
+            }}
+          />
+        ))}
+      </div>
+
+      {/* Fast destination badge flash */}
+      <motion.div
+        key={`flash-${transitionKey}`}
+        aria-hidden="true"
+        initial={{ opacity: 0.95, y: -6 }}
+        animate={{ opacity: 0, y: -18 }}
+        transition={{ duration: 0.36, delay: 0.06, ease: "easeOut" }}
         className="pointer-events-none fixed right-6 top-4 z-50 hidden items-center gap-2 border-2 bg-void/95 px-3 py-1 font-mono text-[11px] font-bold tracking-[0.2em] md:inline-flex"
         style={{ borderColor: meta.color, color: meta.color }}
       >
@@ -115,12 +112,12 @@ export function VoxelRouteTransition({
         ▸ {meta.title}
       </motion.div>
 
-      {/* Stepped voxel entrance for new page content */}
+      {/* Snappy content reveal */}
       <motion.div
         key={`content-${pathname}`}
-        initial={{ opacity: 0, y: 18, scale: 0.988 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ duration: 0.36, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+        initial={{ opacity: 0.2, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.18, ease: "easeOut" }}
       >
         {children}
       </motion.div>

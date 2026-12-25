@@ -22,7 +22,7 @@ const SIZE_CLASSES: Record<ButtonSize, string> = {
 };
 
 const BASE_CLASSES =
-  "inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50 whitespace-nowrap";
+  "inline-flex items-center justify-center gap-2 rounded-lg font-mono font-semibold tracking-wide transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50 whitespace-nowrap";
 
 export function buttonClasses(
   variant: ButtonVariant = "primary",

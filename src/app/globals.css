@@ -59,6 +59,18 @@ body {
   outline-offset: 3px;
 }
 
+/* Unified VYBORA Oxanium font across all buttons & controls site-wide */
+@layer base {
+  button,
+  [role="button"],
+  input[type="submit"],
+  input[type="button"],
+  select {
+    font-family: var(--font-mono);
+    letter-spacing: 0.03em;
+  }
+}
+
 /* Subtle custom scrollbars */
 ::-webkit-scrollbar {
   width: 7px;
