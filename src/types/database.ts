@@ -20,6 +20,43 @@ export type PlaybackStatus = "idle" | "playing" | "paused";
 export type EventVisibility = "public" | "private";
 export type EventRsvpStatus = "going" | "interested";
 
+export type WatchlistRow = {
+  id: string;
+  owner_id: string;
+  title: string;
+  description: string;
+  visibility: "public" | "private";
+  created_at: string;
+  updated_at: string;
+};
+
+export type WatchlistItemRow = {
+  id: string;
+  watchlist_id: string;
+  added_by: string;
+  title: string;
+  youtube_video_id: string;
+  position: number;
+  created_at: string;
+};
+
+export type RoomPollRow = {
+  id: string;
+  room_id: string;
+  created_by: string;
+  question: string;
+  options: string[];
+  is_open: boolean;
+  created_at: string;
+};
+
+export type RoomPollVoteRow = {
+  poll_id: string;
+  user_id: string;
+  option_index: number;
+  created_at: string;
+};
+
 export type EventRow = {
   id: string;
   title: string;
@@ -449,6 +486,42 @@ export type Database = {
         Row: EventRsvpRow;
         Insert: Omit<EventRsvpRow, "created_at">;
         Update: Partial<Pick<EventRsvpRow, "status">>;
+        Relationships: [];
+      };
+      watchlists: {
+        Row: WatchlistRow;
+        Insert: Omit<
+          WatchlistRow,
+          "id" | "created_at" | "updated_at" | "description"
+        > & {
+          id?: string;
+          description?: string;
+        };
+        Update: Partial<Pick<WatchlistRow, "title" | "description" | "visibility">>;
+        Relationships: [];
+      };
+      watchlist_items: {
+        Row: WatchlistItemRow;
+        Insert: Omit<WatchlistItemRow, "id" | "created_at" | "position"> & {
+          id?: string;
+          position?: number;
+        };
+        Update: Partial<Pick<WatchlistItemRow, "title" | "position">>;
+        Relationships: [];
+      };
+      room_polls: {
+        Row: RoomPollRow;
+        Insert: Omit<RoomPollRow, "id" | "created_at" | "is_open"> & {
+          id?: string;
+          is_open?: boolean;
+        };
+        Update: Partial<Pick<RoomPollRow, "is_open">>;
+        Relationships: [];
+      };
+      room_poll_votes: {
+        Row: RoomPollVoteRow;
+        Insert: Omit<RoomPollVoteRow, "created_at">;
+        Update: Partial<Pick<RoomPollVoteRow, "option_index">>;
         Relationships: [];
       };
     };

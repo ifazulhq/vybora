@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Bell,
+  Bookmark,
   Calendar,
   Compass,
   Hash,
@@ -34,6 +35,7 @@ const ACTIVE_NAV = [
   { href: "/dashboard", label: "Home", icon: Home },
   { href: "/discover", label: "Discover", icon: Compass },
   { href: "/rooms", label: "Watch Rooms", icon: Tv },
+  { href: "/watchlists", label: "Watchlists", icon: Bookmark },
   { href: "/communities", label: "Communities", icon: Hash },
   { href: "/friends", label: "Friends", icon: Users },
   { href: "/messages", label: "Messages", icon: MessageSquare },

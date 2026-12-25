@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Phase 8 — Collaborative Watchlists & Room Polls
+- Merged Phases 6–7 (`feat/discovery-events`) into `main` (`076eb70`).
+- Added SQL migration `supabase/migrations/20261225000005_phase8_watchlists_polls.sql` with `watchlists`, `watchlist_items`, `room_polls`, `room_poll_votes`, and strict RLS policies.
+- Added `src/features/watchlists/` and `src/features/polls/` schemas & server actions.
+- Built `/watchlists` page for managing private/public YouTube watchlists and linked **Watchlists** in `PlatformShell`.
+
 ### Phase 7 — Discovery, Events & LiveKit Free-Tier Setup
 - Added `GET /api/livekit/status` (never exposes keys or secrets) and updated `docs/realtime-load-testing.md` with LiveKit Cloud Build free-tier boundaries and performed-vs-pending test matrix.
 - Added SQL migration `supabase/migrations/20261225000004_phase7_events.sql` with `events` and `event_rsvps` tables and strict RLS policies.

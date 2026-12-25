@@ -52,6 +52,7 @@ Dependencies are added only in the phase that requires them.
    - [supabase/migrations/20261225000002_phase3_social_messaging.sql](supabase/migrations/20261225000002_phase3_social_messaging.sql)
    - [supabase/migrations/20261225000003_phase4_watch_rooms.sql](supabase/migrations/20261225000003_phase4_watch_rooms.sql)
    - [supabase/migrations/20261225000004_phase7_events.sql](supabase/migrations/20261225000004_phase7_events.sql)
+   - [supabase/migrations/20261225000005_phase8_watchlists_polls.sql](supabase/migrations/20261225000005_phase8_watchlists_polls.sql)
 3. In **Authentication → URL Configuration**, add `http://localhost:3000/auth/callback` to your Redirect URLs (and configure Google OAuth if you want Google sign-in).
 4. Restart `pnpm dev`.
 
