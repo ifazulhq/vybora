@@ -7,6 +7,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## [Unreleased]
 
 ### Isometric Voxel Redesign & Typography Upgrade
+- Redesigned `PlatformShell` sidebar into a creative voxel portal rail grouped by `Portal`, `Theater`, `Crew`, and `System`, with an animated vertical neon conduit seam, per-route voxel accent colors, sliding `layoutId` bevelled active slot, and framed voxel user dock.
+- Added `VoxelRouteTransition` — a snappy diagonal voxel block-shutter wave + destination flash badge + stepped page entrance on every sidebar route change (respects `prefers-reduced-motion`).
+- Built `VoxelTiltCard` (3D spring hover tilt, upward float lift, cursor-tracking neon radial glow, and glowing voxel corner pixels) and applied it to every card on `/dashboard`.
 - Enforced airtight auth gating: added explicit server-side `auth.getUser()` check to `deleteWatchlistItemAction` (all mutations now explicitly verify auth before DB calls), cleaned proxy redirect URLs with `?reason=auth_required&next=...`, surfaced a clear sign-in-required notice on `/login`, and gated **Go to Dashboard** CTAs on the landing page behind server-verified `isAuthenticated` (signed-out visitors see **Sign up to Enter** / **Sign in** instead).
 - Upgraded `/dashboard` and `PlatformShell` with the dot-matrix voxel aesthetic, translucent `voxel-glass` cards, animated `VoxelPulseBanner` neon skyline equalizer, and 1-click Quick Launch portal grid.
 - Made the top-left **VYBORA** logo in `PlatformShell` navigate directly to the live features view (`/?entered=true#statement`, bypassing the entry splash via server `searchParams`).

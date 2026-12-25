@@ -32,7 +32,7 @@ export function VoxelPulseBanner({
   const { reducedMotion } = useMotionPreference();
 
   return (
-    <div className="voxel-frame voxel-glass relative overflow-hidden p-5 sm:p-6">
+    <div className="relative overflow-hidden p-5 sm:p-6">
       {/* Subtle drifting neon pixel glow */}
       <div
         className="pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full opacity-25 blur-3xl"

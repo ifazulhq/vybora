@@ -16,19 +16,29 @@ import {
 import { createClient } from "@/lib/supabase/server";
 import { StatusBadge } from "@/components/ui/StatePatterns";
 import { VoxelPulseBanner } from "@/components/brand/VoxelPulseBanner";
+import { VoxelTiltCard, type VoxelAccent } from "@/components/ui/VoxelTiltCard";
 
 export const metadata: Metadata = {
   title: "Dashboard",
   description: "Your VYBORA Neon Nexus command center.",
 };
 
-const QUICK_LAUNCH = [
+const QUICK_LAUNCH: ReadonlyArray<{
+  href: string;
+  label: string;
+  detail: string;
+  icon: typeof Tv;
+  accent: VoxelAccent;
+  iconColor: string;
+  dot: string;
+}> = [
   {
     href: "/rooms",
     label: "Watch Rooms",
     detail: "YouTube sync, Vimeo/Twitch embeds & 3D Cinema",
     icon: Tv,
-    accent: "text-purple border-purple/45 hover:border-purple",
+    accent: "purple",
+    iconColor: "text-purple",
     dot: "bg-purple",
   },
   {
@@ -36,7 +46,8 @@ const QUICK_LAUNCH = [
     label: "Discover",
     detail: "Browse public watch rooms and communities",
     icon: Compass,
-    accent: "text-cyan border-cyan/40 hover:border-cyan",
+    accent: "cyan",
+    iconColor: "text-cyan",
     dot: "bg-cyan",
   },
   {
@@ -44,7 +55,8 @@ const QUICK_LAUNCH = [
     label: "Communities",
     detail: "Text, voice & watch channels with roles",
     icon: Hash,
-    accent: "text-gold border-gold/40 hover:border-gold",
+    accent: "gold",
+    iconColor: "text-gold",
     dot: "bg-gold",
   },
   {
@@ -52,7 +64,8 @@ const QUICK_LAUNCH = [
     label: "Friends",
     detail: "Requests, online status & block controls",
     icon: Users,
-    accent: "text-mint border-mint/40 hover:border-mint",
+    accent: "mint",
+    iconColor: "text-mint",
     dot: "bg-mint",
   },
   {
@@ -60,7 +73,8 @@ const QUICK_LAUNCH = [
     label: "Messages",
     detail: "Persistent DMs & group chat with reactions",
     icon: MessageSquare,
-    accent: "text-pink border-pink/40 hover:border-pink",
+    accent: "pink",
+    iconColor: "text-pink",
     dot: "bg-pink",
   },
   {
@@ -68,7 +82,8 @@ const QUICK_LAUNCH = [
     label: "Watchlists",
     detail: "Save YouTube queues for movie nights",
     icon: Bookmark,
-    accent: "text-purple border-purple/40 hover:border-purple",
+    accent: "purple",
+    iconColor: "text-purple",
     dot: "bg-purple",
   },
   {
@@ -76,10 +91,11 @@ const QUICK_LAUNCH = [
     label: "Events",
     detail: "Schedule watch parties & track RSVPs",
     icon: Calendar,
-    accent: "text-cyan border-cyan/40 hover:border-cyan",
+    accent: "cyan",
+    iconColor: "text-cyan",
     dot: "bg-cyan",
   },
-] as const;
+];
 
 export default async function DashboardPage() {
   const supabase = await createClient();
@@ -136,36 +152,38 @@ export default async function DashboardPage() {
         </div>
       </div>
 
-      {/* Onboarding CTA */}
+      {/* Onboarding CTA — 3D hover tilt & purple glow */}
       {needsOnboarding ? (
-        <div className="voxel-frame voxel-glass flex flex-col gap-4 border-purple/55 p-6 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-start gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center border border-purple/50 bg-purple/20 text-purple">
-              <Sparkles className="h-5 w-5" aria-hidden="true" />
+        <VoxelTiltCard accent="purple" voxelFrame>
+          <div className="flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-start gap-3">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center border border-purple/50 bg-purple/20 text-purple">
+                <Sparkles className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <div>
+                <h2 className="font-display text-xl font-bold text-ice">
+                  Complete your Neon Nexus profile
+                </h2>
+                <p className="mt-1 text-sm text-soft">
+                  Reserve a unique username and choose your privacy defaults before
+                  joining communities and watch rooms.
+                </p>
+              </div>
             </div>
-            <div>
-              <h2 className="font-display text-xl font-bold text-ice">
-                Complete your Neon Nexus profile
-              </h2>
-              <p className="mt-1 text-sm text-soft">
-                Reserve a unique username and choose your privacy defaults before
-                joining communities and watch rooms.
-              </p>
-            </div>
+            <Link
+              href="/settings"
+              className="inline-flex shrink-0 items-center justify-center gap-2 border-2 border-purple/70 bg-purple px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-ice transition-colors hover:bg-[#a063ff]"
+            >
+              Set up profile
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
           </div>
-          <Link
-            href="/settings"
-            className="inline-flex shrink-0 items-center justify-center gap-2 border-2 border-purple/70 bg-purple px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-ice transition-colors hover:bg-[#a063ff]"
-          >
-            Set up profile
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
-        </div>
+        </VoxelTiltCard>
       ) : null}
 
-      {/* Account snapshot cards (voxel framed) */}
+      {/* Account snapshot cards — 3D hover tilt + glowing cursor aura */}
       <div className="grid gap-4 sm:grid-cols-3">
-        <div className="voxel-glass border border-border-strong p-5">
+        <VoxelTiltCard accent="purple" className="p-5">
           <div className="flex items-center justify-between">
             <p className="font-mono text-[11px] uppercase tracking-wider text-soft">
               Username
@@ -175,9 +193,9 @@ export default async function DashboardPage() {
           <p className="mt-2 font-mono text-base font-semibold text-ice">
             {profile?.username ? `@${profile.username}` : "Not set yet"}
           </p>
-        </div>
+        </VoxelTiltCard>
 
-        <div className="voxel-glass border border-border-strong p-5">
+        <VoxelTiltCard accent="cyan" className="p-5">
           <div className="flex items-center justify-between">
             <p className="font-mono text-[11px] uppercase tracking-wider text-soft">
               Profile Visibility
@@ -187,9 +205,9 @@ export default async function DashboardPage() {
           <p className="mt-2 font-mono text-base font-semibold capitalize text-ice">
             {profile?.profile_visibility ?? "public"}
           </p>
-        </div>
+        </VoxelTiltCard>
 
-        <div className="voxel-glass border border-border-strong p-5">
+        <VoxelTiltCard accent="mint" className="p-5">
           <div className="flex items-center justify-between">
             <p className="font-mono text-[11px] uppercase tracking-wider text-soft">
               Email Status
@@ -199,35 +217,40 @@ export default async function DashboardPage() {
           <p className="mt-2 inline-flex items-center gap-1.5 font-mono text-base font-semibold text-ice">
             {user.email_confirmed_at ? (
               <>
-                <CheckCircle2 className="h-4 w-4 text-success" aria-hidden="true" />
+                <CheckCircle2 className="h-4 w-4 text-mint" aria-hidden="true" />
                 Verified
               </>
             ) : (
               "Pending confirmation"
             )}
           </p>
-        </div>
+        </VoxelTiltCard>
       </div>
 
-      {/* Animated Neon Nexus Signal Strip (replaces static phase roadmap box!) */}
-      <VoxelPulseBanner />
+      {/* Animated Neon Nexus Signal Strip inside 3D tilt frame */}
+      <VoxelTiltCard accent="cyan" voxelFrame>
+        <VoxelPulseBanner />
+      </VoxelTiltCard>
 
-      {/* Quick-launch portal grid */}
+      {/* Quick-launch portal grid — every card tilts in 3D, glows under cursor, and lifts upward! */}
       <section className="space-y-3">
         <h2 className="font-mono text-xs uppercase tracking-widest text-soft">
           Quick Launch
         </h2>
-        <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {QUICK_LAUNCH.map((item) => {
             const Icon = item.icon;
             return (
-              <Link
+              <VoxelTiltCard
                 key={item.href}
                 href={item.href}
-                className={`group voxel-glass flex flex-col justify-between border bg-space/70 p-5 transition-all duration-200 hover:-translate-y-1 ${item.accent}`}
+                accent={item.accent}
+                className="flex flex-col justify-between p-5"
               >
                 <div className="flex items-center justify-between">
-                  <Icon className="h-5 w-5" aria-hidden="true" />
+                  <div className="flex h-10 w-10 items-center justify-center border border-border-subtle bg-void/75">
+                    <Icon className={`h-5 w-5 ${item.iconColor}`} aria-hidden="true" />
+                  </div>
                   <span
                     className={`h-2 w-2 animate-pixel-shimmer ${item.dot}`}
                     aria-hidden="true"
@@ -241,7 +264,7 @@ export default async function DashboardPage() {
                     {item.detail}
                   </p>
                 </div>
-              </Link>
+              </VoxelTiltCard>
             );
           })}
         </div>

@@ -149,6 +149,29 @@ body {
   -webkit-backdrop-filter: blur(10px);
 }
 
+/* Creative sidebar vertical neon conduit seam */
+@keyframes conduit-flow {
+  0% {
+    background-position: 0% 0%;
+  }
+  100% {
+    background-position: 0% 200%;
+  }
+}
+
+.voxel-conduit-seam {
+  background: linear-gradient(
+    180deg,
+    rgba(145, 76, 255, 0.15) 0%,
+    #914cff 20%,
+    #00d5ff 50%,
+    #ff4fc8 78%,
+    rgba(44, 229, 155, 0.2) 100%
+  );
+  background-size: 100% 200%;
+  animation: conduit-flow 7s linear infinite;
+}
+
 /* Controlled neon & voxel frame accents */
 .portal-glow {
   box-shadow:
