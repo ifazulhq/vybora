@@ -35,7 +35,12 @@ Dependencies are added only in the phase that requires them.
    cp .env.example .env.local
    ```
    Never commit `.env` or `.env.local`.
-3. Once Phase 1 scaffolding is in place, install dependencies and run the dev server with `pnpm install` and `pnpm dev`.
+3. Install dependencies and run the development server:
+   ```bash
+   pnpm install
+   pnpm dev
+   ```
+   Open [http://localhost:3000](http://localhost:3000). Available scripts: `pnpm dev`, `pnpm build`, `pnpm start`, `pnpm lint`, `pnpm typecheck`.
 
 ## Branch Policy & Git Workflow
 
