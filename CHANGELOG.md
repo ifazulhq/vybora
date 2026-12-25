@@ -6,6 +6,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Phase 9 — Admin, Security & Production Hardening
+- Merged `feat/gamification-extras` (Phase 8) into `main` (`f8a05d0`).
+- Added HTTP security headers and scoped Content-Security-Policy in `next.config.ts` (allowing official YouTube IFrame API, Supabase, and LiveKit Cloud).
+- Added SQL migration `supabase/migrations/20261225000006_phase9_audit_moderation.sql` with `admin_users`, immutable append-only `moderation_audit_logs`, and staff report-triage RLS policies.
+- Added safe `GET /api/health` endpoint reporting configuration state without secrets.
+- Added `docs/security-and-operations.md` covering secret rotation, rollback, and pre-launch hardening checklist.
+
 ### Phase 8 — Collaborative Watchlists & Room Polls
 - Merged Phases 6–7 (`feat/discovery-events`) into `main` (`076eb70`).
 - Added SQL migration `supabase/migrations/20261225000005_phase8_watchlists_polls.sql` with `watchlists`, `watchlist_items`, `room_polls`, `room_poll_votes`, and strict RLS policies.
