@@ -4,8 +4,10 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  Bell,
   Calendar,
   Compass,
+  Hash,
   Home,
   LogOut,
   Menu,
@@ -23,19 +25,21 @@ interface PlatformShellProps {
   username: string | null;
   email: string;
   status: ProfileStatus;
+  unreadNotifications?: number;
   children: React.ReactNode;
 }
 
 const ACTIVE_NAV = [
   { href: "/dashboard", label: "Home", icon: Home },
+  { href: "/friends", label: "Friends", icon: Users },
+  { href: "/communities", label: "Communities", icon: Hash },
+  { href: "/messages", label: "Messages", icon: MessageSquare },
+  { href: "/notifications", label: "Notifications", icon: Bell },
   { href: "/settings", label: "Settings", icon: Settings },
 ] as const;
 
 const UPCOMING_NAV = [
   { label: "Discover", phase: "P7", icon: Compass },
-  { label: "Communities", phase: "P3", icon: Users },
-  { label: "Friends", phase: "P3", icon: Users },
-  { label: "Messages", phase: "P3", icon: MessageSquare },
   { label: "Events", phase: "P7", icon: Calendar },
 ] as const;
 
@@ -52,6 +56,7 @@ function SidebarContent({
   email,
   status,
   pathname,
+  unreadNotifications,
   onNavigate,
 }: {
   displayName: string;
@@ -59,6 +64,7 @@ function SidebarContent({
   email: string;
   status: ProfileStatus;
   pathname: string;
+  unreadNotifications: number;
   onNavigate?: () => void;
 }) {
   return (
@@ -73,21 +79,31 @@ function SidebarContent({
             Workspace
           </p>
           {ACTIVE_NAV.map((item) => {
-            const active = pathname === item.href;
+            const active =
+              pathname === item.href ||
+              (item.href !== "/dashboard" && pathname.startsWith(`${item.href}/`));
             const Icon = item.icon;
+            const showBadge = item.href === "/notifications" && unreadNotifications > 0;
             return (
               <Link
                 key={item.href}
                 href={item.href}
                 onClick={onNavigate}
-                className={`flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors ${
+                className={`flex items-center justify-between gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors ${
                   active
                     ? "bg-purple/18 text-ice border border-purple/40"
                     : "text-soft hover:bg-ice/5 hover:text-ice border border-transparent"
                 }`}
               >
-                <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                {item.label}
+                <span className="flex items-center gap-2.5">
+                  <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  {item.label}
+                </span>
+                {showBadge ? (
+                  <span className="rounded-full bg-cyan px-1.5 py-0.5 font-mono text-[10px] font-bold text-void">
+                    {unreadNotifications > 99 ? "99+" : unreadNotifications}
+                  </span>
+                ) : null}
               </Link>
             );
           })}
@@ -156,6 +172,7 @@ export function PlatformShell({
   username,
   email,
   status,
+  unreadNotifications = 0,
   children,
 }: PlatformShellProps) {
   const pathname = usePathname();
@@ -163,7 +180,6 @@ export function PlatformShell({
 
   return (
     <div className="min-h-screen bg-void text-ice flex">
-      {/* Desktop persistent sidebar */}
       <aside className="hidden w-64 shrink-0 md:block">
         <div className="sticky top-0 h-screen">
           <SidebarContent
@@ -172,11 +188,11 @@ export function PlatformShell({
             email={email}
             status={status}
             pathname={pathname}
+            unreadNotifications={unreadNotifications}
           />
         </div>
       </aside>
 
-      {/* Mobile drawer */}
       {mobileOpen ? (
         <div className="fixed inset-0 z-50 flex md:hidden">
           <div className="w-72 max-w-[82vw]">
@@ -186,6 +202,7 @@ export function PlatformShell({
               email={email}
               status={status}
               pathname={pathname}
+              unreadNotifications={unreadNotifications}
               onNavigate={() => setMobileOpen(false)}
             />
           </div>
@@ -199,7 +216,6 @@ export function PlatformShell({
       ) : null}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Mobile top bar */}
         <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-border-subtle bg-space/90 px-4 backdrop-blur-md md:hidden">
           <VyboraWordmark size="sm" />
           <button
@@ -216,7 +232,7 @@ export function PlatformShell({
           </button>
         </header>
 
-        <main id="main-content" className="mx-auto w-full max-w-5xl flex-1 p-5 sm:p-8">
+        <main id="main-content" className="mx-auto w-full max-w-6xl flex-1 p-5 sm:p-8">
           {children}
         </main>
       </div>

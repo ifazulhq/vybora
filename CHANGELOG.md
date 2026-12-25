@@ -6,6 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Phase 3 — Friends, Communities & Messaging
+- Added support for `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (with fallback to legacy `NEXT_PUBLIC_SUPABASE_ANON_KEY`) on `feat/auth-profiles` (`585c346`).
+- Added SQL migration `supabase/migrations/20261225000002_phase3_social_messaging.sql` with `friend_requests`, `friendships`, `blocks`, `communities`, `community_memberships`, `community_channels`, `conversations`, `conversation_participants`, `messages`, `message_reactions`, `notifications`, `reports`, helper functions, strict RLS policies, and Realtime publication setup.
+- Added sliding-window rate limiter baseline (`src/lib/rate-limit.ts`) for friend requests, messages, and reports.
+- Implemented server-validated domain actions for social graph (friend requests, canonical friendships, block/unblock cleanup), communities (create/join/leave, role-gated channels, role management), messaging (DMs/groups, block checks, edit/soft-delete, emoji reactions, notifications), and private moderation reports.
+- Updated `PlatformShell` sidebar with active `Friends`, `Communities`, `Messages`, and `Notifications` (with unread badge count) routes.
+- Built shared realtime `MessageThread` component with Supabase Realtime `postgres_changes` subscriptions, "Load earlier" pagination, replies, edit/delete, emoji reactions, and inline report button.
+
 ### Phase 2 — Backend Foundation, Auth & Profiles
 - Merged `feat/landing-experience` into `main` (`c750fa5`).
 - Added `@supabase/supabase-js`, `@supabase/ssr`, and `zod`; removed unused `@eslint/eslintrc`.

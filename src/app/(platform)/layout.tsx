@@ -61,11 +61,18 @@ export default async function PlatformLayout({
     redirect("/login");
   }
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("display_name, username, status")
-    .eq("id", user.id)
-    .maybeSingle();
+  const [{ data: profile }, { count: unreadNotifications }] = await Promise.all([
+    supabase
+      .from("profiles")
+      .select("display_name, username, status")
+      .eq("id", user.id)
+      .maybeSingle(),
+    supabase
+      .from("notifications")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", user.id)
+      .is("read_at", null),
+  ]);
 
   const displayName =
     profile?.display_name ||
@@ -79,6 +86,7 @@ export default async function PlatformLayout({
       username={username}
       email={user.email ?? ""}
       status={status}
+      unreadNotifications={unreadNotifications ?? 0}
     >
       {children}
     </PlatformShell>

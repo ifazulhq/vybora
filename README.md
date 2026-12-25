@@ -47,7 +47,9 @@ Dependencies are added only in the phase that requires them.
 1. In your local `.env.local` (already gitignored), set:
    - `NEXT_PUBLIC_SUPABASE_URL`
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-2. In your Supabase project's **SQL Editor**, run [supabase/migrations/20261225000001_phase2_profiles.sql](supabase/migrations/20261225000001_phase2_profiles.sql) to create `profiles`, `user_preferences`, triggers, and Row Level Security policies.
+2. In your Supabase project's **SQL Editor**, run the migrations in order:
+   - [supabase/migrations/20261225000001_phase2_profiles.sql](supabase/migrations/20261225000001_phase2_profiles.sql)
+   - [supabase/migrations/20261225000002_phase3_social_messaging.sql](supabase/migrations/20261225000002_phase3_social_messaging.sql)
 3. In **Authentication → URL Configuration**, add `http://localhost:3000/auth/callback` to your Redirect URLs (and configure Google OAuth if you want Google sign-in).
 4. Restart `pnpm dev`.
 
