@@ -6,6 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Phase 5 — Screen Sharing & 100-Person Room Foundation (LiveKit SFU)
+- Merged Phases 2–4 (`feat/watch-rooms`) into `main` (`844443e`).
+- Added `livekit-client` and `livekit-server-sdk`.
+- Added server-only LiveKit configuration helper (`src/lib/livekit/env.ts`) and authorized `POST /api/livekit/token` endpoint issuing short-lived (`15m`) scoped JWTs with rate limiting and room-role permission checks.
+- Built adaptive `ScreenSharePanel` (lazy-loaded via `next/dynamic`) with explicit user-gesture capture, quality presets (`480p15`, `720p30`, `1080p30`), audio opt-in, `SHARING LIVE` badge, reconnect & connection-quality indicators, and clear error states.
+- Added explicit `YouTube Sync` vs `Screen Share (SFU)` mode switcher inside `WatchRoomClient`.
+- Added progressive 100-participant token load-test harness (`scripts/load-test-rooms.mjs`) and honest testing methodology docs (`docs/realtime-load-testing.md`).
+
 ### Phase 4 — Watch Rooms & Synchronized YouTube
 - Added SQL migration `supabase/migrations/20261225000003_phase4_watch_rooms.sql` with `watch_rooms`, `room_participants`, `room_invites`, `room_playback_state`, `room_messages`, atomic `join_watch_room` RPC (enforcing lock, privacy, invite expiry/uses, and capacity), strict RLS policies, and Realtime publication setup.
 - Added safe YouTube URL/ID parser and Zod schemas (`src/features/watch-rooms/schemas.ts`) plus server-authorized room and playback actions (`src/features/watch-rooms/actions.ts`).

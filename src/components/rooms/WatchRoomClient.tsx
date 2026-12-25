@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -8,9 +9,11 @@ import {
   Copy,
   Lock,
   LogOut,
+  MonitorUp,
   Power,
   Send,
   Shield,
+  Tv,
   Unlock,
   UserX,
   Users,
@@ -29,7 +32,18 @@ import {
 } from "@/features/watch-rooms/actions";
 import { YouTubeSyncPlayer } from "@/components/rooms/YouTubeSyncPlayer";
 import { ReportButton } from "@/components/moderation/ReportModal";
-import { StatusBadge } from "@/components/ui/StatePatterns";
+import { LoadingPanel, StatusBadge } from "@/components/ui/StatePatterns";
+
+const LazyScreenSharePanel = dynamic(
+  () =>
+    import("@/components/rooms/ScreenSharePanel").then(
+      (mod) => mod.ScreenSharePanel
+    ),
+  {
+    ssr: false,
+    loading: () => <LoadingPanel label="Loading WebRTC screen share…" />,
+  }
+);
 import type {
   RoomMessageRow,
   RoomParticipantRow,
@@ -74,6 +88,7 @@ export function WatchRoomClient({
     useState<Record<string, MemberProfile>>(initialProfileMap);
 
   const [tab, setTab] = useState<"chat" | "members">("chat");
+  const [mediaMode, setMediaMode] = useState<"youtube" | "screenshare">("youtube");
   const [inviteCopied, setInviteCopied] = useState(false);
   const [commandError, setCommandError] = useState<string | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
@@ -310,12 +325,55 @@ export function WatchRoomClient({
 
       {/* Dominant player + secondary right panel */}
       <div className="grid gap-5 lg:grid-cols-12">
-        <div className="lg:col-span-8">
-          <YouTubeSyncPlayer
-            playback={playback}
-            canControl={canControl}
-            onCommand={handlePlaybackCommand}
-          />
+        <div className="lg:col-span-8 space-y-3">
+          {/* Explicit media mode switcher — keeps YouTube Sync distinct from SFU Screen Share */}
+          <div
+            role="tablist"
+            aria-label="Room media mode"
+            className="inline-flex rounded-xl border border-border-strong bg-space p-1"
+          >
+            <button
+              role="tab"
+              type="button"
+              aria-selected={mediaMode === "youtube"}
+              onClick={() => setMediaMode("youtube")}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                mediaMode === "youtube"
+                  ? "bg-purple text-ice"
+                  : "text-soft hover:text-ice"
+              }`}
+            >
+              <Tv className="h-3.5 w-3.5" aria-hidden="true" />
+              YouTube Sync
+            </button>
+            <button
+              role="tab"
+              type="button"
+              aria-selected={mediaMode === "screenshare"}
+              onClick={() => setMediaMode("screenshare")}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                mediaMode === "screenshare"
+                  ? "bg-cyan/20 text-cyan"
+                  : "text-soft hover:text-ice"
+              }`}
+            >
+              <MonitorUp className="h-3.5 w-3.5" aria-hidden="true" />
+              Screen Share (SFU)
+            </button>
+          </div>
+
+          {mediaMode === "youtube" ? (
+            <YouTubeSyncPlayer
+              playback={playback}
+              canControl={canControl}
+              onCommand={handlePlaybackCommand}
+            />
+          ) : (
+            <LazyScreenSharePanel
+              roomId={room.id}
+              canPublishScreen={canControl}
+            />
+          )}
         </div>
 
         <aside className="lg:col-span-4 flex flex-col rounded-2xl border border-border-subtle bg-space overflow-hidden min-h-[420px] max-h-[560px]">
