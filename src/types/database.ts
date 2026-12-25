@@ -13,6 +13,65 @@ export type NotificationType =
   | "community_invite"
   | "system";
 export type ReportTargetType = "user" | "message" | "community" | "room";
+export type RoomVisibility = "public" | "private" | "invite_only";
+export type RoomStatus = "active" | "ended";
+export type RoomRole = "host" | "co_host" | "viewer";
+export type PlaybackStatus = "idle" | "playing" | "paused";
+
+export type WatchRoomRow = {
+  id: string;
+  code: string;
+  title: string;
+  description: string;
+  category: string;
+  visibility: RoomVisibility;
+  status: RoomStatus;
+  is_locked: boolean;
+  capacity: number;
+  host_id: string;
+  community_id: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type RoomParticipantRow = {
+  room_id: string;
+  user_id: string;
+  role: RoomRole;
+  joined_at: string;
+  last_seen_at: string;
+};
+
+export type RoomInviteRow = {
+  id: string;
+  room_id: string;
+  token: string;
+  created_by: string;
+  max_uses: number | null;
+  uses_count: number;
+  expires_at: string | null;
+  created_at: string;
+};
+
+export type RoomPlaybackStateRow = {
+  room_id: string;
+  provider: "youtube";
+  youtube_video_id: string | null;
+  status: PlaybackStatus;
+  position_seconds: number;
+  playback_rate: number;
+  version: number;
+  updated_by: string | null;
+  updated_at: string;
+};
+
+export type RoomMessageRow = {
+  id: string;
+  room_id: string;
+  sender_id: string;
+  body: string;
+  created_at: string;
+};
 export type ReportReason =
   | "spam"
   | "harassment"
@@ -282,6 +341,68 @@ export type Database = {
         Update: never;
         Relationships: [];
       };
+      watch_rooms: {
+        Row: WatchRoomRow;
+        Insert: Omit<
+          WatchRoomRow,
+          | "id"
+          | "created_at"
+          | "updated_at"
+          | "description"
+          | "category"
+          | "status"
+          | "is_locked"
+          | "capacity"
+          | "community_id"
+        > & {
+          id?: string;
+          description?: string;
+          category?: string;
+          status?: RoomStatus;
+          is_locked?: boolean;
+          capacity?: number;
+          community_id?: string | null;
+        };
+        Update: Partial<
+          Pick<
+            WatchRoomRow,
+            "title" | "description" | "category" | "visibility" | "status" | "is_locked" | "capacity"
+          >
+        >;
+        Relationships: [];
+      };
+      room_participants: {
+        Row: RoomParticipantRow;
+        Insert: Omit<RoomParticipantRow, "joined_at" | "last_seen_at"> & {
+          last_seen_at?: string;
+        };
+        Update: Partial<Pick<RoomParticipantRow, "role" | "last_seen_at">>;
+        Relationships: [];
+      };
+      room_invites: {
+        Row: RoomInviteRow;
+        Insert: Omit<RoomInviteRow, "id" | "created_at" | "uses_count" | "max_uses" | "expires_at"> & {
+          id?: string;
+          max_uses?: number | null;
+          expires_at?: string | null;
+        };
+        Update: Partial<Pick<RoomInviteRow, "uses_count">>;
+        Relationships: [];
+      };
+      room_playback_state: {
+        Row: RoomPlaybackStateRow;
+        Insert: Partial<Omit<RoomPlaybackStateRow, "room_id">> & {
+          room_id: string;
+        };
+        Update: Partial<Omit<RoomPlaybackStateRow, "room_id">>;
+        Relationships: [];
+      };
+      room_messages: {
+        Row: RoomMessageRow;
+        Insert: Omit<RoomMessageRow, "id" | "created_at">;
+        Update: never;
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
     Functions: {
@@ -304,6 +425,18 @@ export type Database = {
       can_access_channel: {
         Args: { p_channel_id: string; p_user_id: string };
         Returns: boolean;
+      };
+      is_room_participant: {
+        Args: { p_room_id: string; p_user_id: string };
+        Returns: boolean;
+      };
+      has_room_role: {
+        Args: { p_room_id: string; p_user_id: string; p_roles: string[] };
+        Returns: boolean;
+      };
+      join_watch_room: {
+        Args: { p_room_id: string; p_invite_token?: string | null };
+        Returns: string;
       };
     };
     Enums: Record<string, never>;

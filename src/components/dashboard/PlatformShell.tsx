@@ -13,6 +13,7 @@ import {
   Menu,
   MessageSquare,
   Settings,
+  Tv,
   Users,
   X,
 } from "lucide-react";
@@ -31,6 +32,7 @@ interface PlatformShellProps {
 
 const ACTIVE_NAV = [
   { href: "/dashboard", label: "Home", icon: Home },
+  { href: "/rooms", label: "Watch Rooms", icon: Tv },
   { href: "/friends", label: "Friends", icon: Users },
   { href: "/communities", label: "Communities", icon: Hash },
   { href: "/messages", label: "Messages", icon: MessageSquare },
