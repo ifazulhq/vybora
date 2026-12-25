@@ -6,6 +6,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Phase 7 — Discovery, Events & LiveKit Free-Tier Setup
+- Added `GET /api/livekit/status` (never exposes keys or secrets) and updated `docs/realtime-load-testing.md` with LiveKit Cloud Build free-tier boundaries and performed-vs-pending test matrix.
+- Added SQL migration `supabase/migrations/20261225000004_phase7_events.sql` with `events` and `event_rsvps` tables and strict RLS policies.
+- Added `src/features/events/` schemas & server actions (create, RSVP toggle, delete).
+- Built `/discover` (public-only room & community discovery with search, type filter, and pagination) and `/events` (scheduled events & RSVP).
+- Activated **Discover** and **Events** in `PlatformShell` — all primary sidebar navigation routes are now live.
+
+### Phase 6 — Voice & Video Lounges
+- Merged `feat/live-media` (Phase 5) into `main` (`a6c94ba`).
+- Extended `POST /api/livekit/token` to support both watch-room voice/video mode (`roomId`, `mode: "voice"`) and community voice channels (`channelId` with server-side `can_access_channel` check).
+- Built `VoiceVideoLounge` (`src/components/media/VoiceVideoLounge.tsx`) with opt-in mic/camera (never auto-enabled), echo cancellation / noise suppression / AGC, device selectors & diagnostics, active-speaker highlight, and a selective video subscription cap (max 6 camera tracks, prioritizing active speakers).
+- Wired `VoiceVideoLounge` into community voice channels and added a lazy-loaded `Voice & Video` tab in `WatchRoomClient`.
+
 ### Phase 5 — Screen Sharing & 100-Person Room Foundation (LiveKit SFU)
 - Merged Phases 2–4 (`feat/watch-rooms`) into `main` (`844443e`).
 - Added `livekit-client` and `livekit-server-sdk`.
