@@ -84,6 +84,7 @@ Dependencies are added only in the phase that requires them.
 - [Architecture Notes](docs/architecture.md)
 - [Realtime Media & Load Testing](docs/realtime-load-testing.md)
 - [Security & Operations Runbook](docs/security-and-operations.md)
+- [Mobile & Cross-Platform App Strategy](docs/mobile-app-strategy.md)
 - [Environment Variables](.env.example)
 - [Changelog](CHANGELOG.md)
 

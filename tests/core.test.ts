@@ -1,6 +1,10 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { extractYouTubeVideoId } from "../src/features/watch-rooms/schemas.ts";
+import {
+  buildOfficialEmbedUrl,
+  parseMediaProviderUrl,
+} from "../src/features/watch-rooms/media-providers.ts";
 import { sanitizeNextPath } from "../src/features/auth/schemas.ts";
 import { canonicalPair } from "../src/features/social/schemas.ts";
 import { checkRateLimit } from "../src/lib/rate-limit.ts";
@@ -73,5 +77,42 @@ describe("checkRateLimit", () => {
     const blocked = checkRateLimit(key, 2, 10_000);
     assert.equal(blocked.allowed, false);
     assert.ok(blocked.retryAfterSeconds >= 1);
+  });
+});
+
+describe("parseMediaProviderUrl & buildOfficialEmbedUrl", () => {
+  it("parses Vimeo URLs into official dnt embed URLs", () => {
+    const parsed = parseMediaProviderUrl("https://vimeo.com/76979871");
+    assert.deepEqual(parsed, { provider: "vimeo", id: "76979871", label: "Vimeo" });
+    assert.equal(
+      buildOfficialEmbedUrl(parsed!, "localhost"),
+      "https://player.vimeo.com/video/76979871?dnt=1"
+    );
+  });
+
+  it("parses Twitch channels and VODs with required parent hostname", () => {
+    const ch = parseMediaProviderUrl("https://www.twitch.tv/VyboraLive");
+    assert.deepEqual(ch, {
+      provider: "twitch_channel",
+      id: "vyboralive",
+      label: "Twitch Live",
+    });
+    assert.equal(
+      buildOfficialEmbedUrl(ch!, "vybora.app"),
+      "https://player.twitch.tv/?channel=vyboralive&parent=vybora.app"
+    );
+
+    const vod = parseMediaProviderUrl("https://www.twitch.tv/videos/1234567890");
+    assert.deepEqual(vod, {
+      provider: "twitch_vod",
+      id: "1234567890",
+      label: "Twitch VOD",
+    });
+  });
+
+  it("rejects reserved Twitch routes and unsupported/unsafe URLs", () => {
+    assert.equal(parseMediaProviderUrl("https://www.twitch.tv/settings"), null);
+    assert.equal(parseMediaProviderUrl("https://pirate-stream.example/watch"), null);
+    assert.equal(parseMediaProviderUrl("javascript:alert(1)"), null);
   });
 });
