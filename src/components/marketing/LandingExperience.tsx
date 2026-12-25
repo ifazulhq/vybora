@@ -79,8 +79,10 @@ function Reveal({
 
 export function LandingExperience({
   initialEntered = false,
+  isAuthenticated = false,
 }: {
   initialEntered?: boolean;
+  isAuthenticated?: boolean;
 }) {
   const { reducedMotion, toggleReducedMotion } = useMotionPreference();
   const { enabled: soundEnabled, volume, supported, toggleSound, setVolume } =
@@ -168,18 +170,29 @@ export function LandingExperience({
                 Neon Nexus · Live 3D Voxel World
               </span>
               <div className="flex items-center gap-2">
-                <Link
-                  href="/dashboard"
-                  className="voxel-glass border border-cyan/50 bg-cyan/10 px-3 py-1.5 font-mono text-xs font-bold text-cyan transition-colors hover:bg-cyan/20"
-                >
-                  Go to Dashboard →
-                </Link>
-                <Link
-                  href="/login"
-                  className="voxel-glass border border-border-strong px-3 py-1.5 font-mono text-xs text-ice/85 transition-colors hover:border-cyan hover:text-cyan"
-                >
-                  Sign in
-                </Link>
+                {isAuthenticated ? (
+                  <Link
+                    href="/dashboard"
+                    className="voxel-glass border border-cyan/50 bg-cyan/10 px-3 py-1.5 font-mono text-xs font-bold text-cyan transition-colors hover:bg-cyan/20"
+                  >
+                    Go to Dashboard →
+                  </Link>
+                ) : (
+                  <>
+                    <Link
+                      href="/signup"
+                      className="voxel-glass border border-purple/60 bg-purple/25 px-3 py-1.5 font-mono text-xs font-bold text-ice transition-colors hover:bg-purple/40"
+                    >
+                      Sign up
+                    </Link>
+                    <Link
+                      href="/login?next=/dashboard&reason=auth_required"
+                      className="voxel-glass border border-border-strong px-3 py-1.5 font-mono text-xs text-ice/85 transition-colors hover:border-cyan hover:text-cyan"
+                    >
+                      Sign in
+                    </Link>
+                  </>
+                )}
               </div>
             </div>
 
@@ -377,15 +390,24 @@ export function LandingExperience({
             </div>
 
             <div className="flex flex-col gap-2">
-              <ButtonLink href="/dashboard" variant="cyan" size="sm">
-                Go to Dashboard
-              </ButtonLink>
-              <ButtonLink href="/signup" variant="primary" size="sm">
-                Get started
-              </ButtonLink>
-              <ButtonLink href="/login" variant="secondary" size="sm">
-                Sign in
-              </ButtonLink>
+              {isAuthenticated ? (
+                <ButtonLink href="/dashboard" variant="cyan" size="sm">
+                  Go to Dashboard
+                </ButtonLink>
+              ) : (
+                <>
+                  <ButtonLink href="/signup" variant="primary" size="sm">
+                    Sign up first
+                  </ButtonLink>
+                  <ButtonLink
+                    href="/login?next=/dashboard&reason=auth_required"
+                    variant="secondary"
+                    size="sm"
+                  >
+                    Sign in
+                  </ButtonLink>
+                </>
+              )}
             </div>
           </motion.aside>
         ) : null}
@@ -448,15 +470,24 @@ export function LandingExperience({
             </button>
           </div>
           <div className="mt-4 grid grid-cols-2 gap-2">
-            <ButtonLink href="/dashboard" variant="cyan" size="md" className="col-span-2">
-              Go to Dashboard
-            </ButtonLink>
-            <ButtonLink href="/login" variant="secondary" size="md">
-              Sign in
-            </ButtonLink>
-            <ButtonLink href="/signup" variant="primary" size="md">
-              Get started
-            </ButtonLink>
+            {isAuthenticated ? (
+              <ButtonLink href="/dashboard" variant="cyan" size="md" className="col-span-2">
+                Go to Dashboard
+              </ButtonLink>
+            ) : (
+              <>
+                <ButtonLink
+                  href="/login?next=/dashboard&reason=auth_required"
+                  variant="secondary"
+                  size="md"
+                >
+                  Sign in
+                </ButtonLink>
+                <ButtonLink href="/signup" variant="primary" size="md">
+                  Sign up
+                </ButtonLink>
+              </>
+            )}
           </div>
         </div>
       ) : null}
@@ -491,13 +522,26 @@ export function LandingExperience({
               </p>
 
               <div className="mt-7 flex flex-wrap items-center gap-3">
-                <ButtonLink href="/dashboard" variant="primary" size="lg">
-                  Go to Dashboard
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </ButtonLink>
-                <ButtonLink href="/signup" variant="secondary" size="lg">
-                  Create Account
-                </ButtonLink>
+                {isAuthenticated ? (
+                  <ButtonLink href="/dashboard" variant="primary" size="lg">
+                    Go to Dashboard
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </ButtonLink>
+                ) : (
+                  <>
+                    <ButtonLink href="/signup" variant="primary" size="lg">
+                      Sign up to Enter
+                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    </ButtonLink>
+                    <ButtonLink
+                      href="/login?next=/dashboard&reason=auth_required"
+                      variant="secondary"
+                      size="lg"
+                    >
+                      Sign in
+                    </ButtonLink>
+                  </>
+                )}
                 <button
                   type="button"
                   onClick={() =>
@@ -869,16 +913,26 @@ export function LandingExperience({
               communities, voice lounges, and Virtual Cinema nights.
             </p>
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-              <ButtonLink href="/dashboard" variant="primary" size="lg">
-                Go to Dashboard
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </ButtonLink>
-              <ButtonLink href="/signup" variant="cyan" size="lg">
-                Create account
-              </ButtonLink>
-              <ButtonLink href="/login" variant="secondary" size="lg">
-                Sign in
-              </ButtonLink>
+              {isAuthenticated ? (
+                <ButtonLink href="/dashboard" variant="primary" size="lg">
+                  Go to Dashboard
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </ButtonLink>
+              ) : (
+                <>
+                  <ButtonLink href="/signup" variant="primary" size="lg">
+                    Sign up to Enter
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </ButtonLink>
+                  <ButtonLink
+                    href="/login?next=/dashboard&reason=auth_required"
+                    variant="secondary"
+                    size="lg"
+                  >
+                    Sign in
+                  </ButtonLink>
+                </>
+              )}
             </div>
           </div>
         </section>

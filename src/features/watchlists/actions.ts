@@ -93,7 +93,16 @@ export async function deleteWatchlistItemAction(formData: FormData): Promise<voi
   const supabase = await createClient();
   if (!supabase) return;
 
-  await supabase.from("watchlist_items").delete().eq("id", itemId);
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return;
+
+  await supabase
+    .from("watchlist_items")
+    .delete()
+    .eq("id", itemId)
+    .eq("added_by", user.id);
   revalidatePath("/watchlists");
 }
 
