@@ -26,16 +26,24 @@ class CinemaErrorBoundary extends Component<
 }
 
 const noopSubscribe = () => () => {};
+let cachedCinemaWebGL: boolean | null = null;
+
 function getWebGLSnapshot(): boolean | null {
+  if (typeof window === "undefined") return null;
+  if (cachedCinemaWebGL !== null) return cachedCinemaWebGL;
+
   try {
     const canvas = document.createElement("canvas");
-    return Boolean(
-      window.WebGLRenderingContext &&
-        (canvas.getContext("webgl2") || canvas.getContext("webgl"))
-    );
+    const gl =
+      canvas.getContext("webgl2", { failIfMajorPerformanceCaveat: false }) ||
+      canvas.getContext("webgl", { failIfMajorPerformanceCaveat: false });
+    cachedCinemaWebGL = Boolean(gl);
+    gl?.getExtension("WEBGL_lose_context")?.loseContext();
   } catch {
-    return false;
+    cachedCinemaWebGL = false;
   }
+
+  return cachedCinemaWebGL;
 }
 
 export function VirtualCinemaBackdrop({

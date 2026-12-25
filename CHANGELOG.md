@@ -7,6 +7,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## [Unreleased]
 
 ### Isometric Voxel Redesign & Typography Upgrade
+- Fixed WebGL context leak inside `NeonNexusViewport` and `VirtualCinemaBackdrop` (cached single probe + `WEBGL_lose_context` cleanup) so the live 3D canvas renders reliably instead of falling back to static SVG.
+- Upgraded `NeonNexusScene` into a **living animated 3D isometric voxel world**: rippling/extruding hero V-portal monument, 1,444-tile instanced dot-matrix floor, flowing cyan voxel river with shimmering ripples/bridges/ducks, animated fountain with jumping droplets, driving voxel shuttle bus, 4-car express train, 3 walking voxel explorers, cruising airship + drifting clouds, broadcast tower with pulsing wave rings, swaying trees, and 42 floating pixel cubes.
+- Made the Entry splash HUD transparent directly over the live 3D voxel emblem (hovering `Enter →` extrudes the emblem in real time; clicking dives the camera into the isometric world).
+- Replaced heavy dark backdrop overlay with translucent `voxel-glass` content cards, added Framer Motion `layoutId` tab/filter indicators, fixed tilted-card overflow clipping, and added CSS animations to `NeonNexusFallback` (calm when reduced motion is enabled).
 - Replaced `JetBrains Mono` globally with **`Oxanium`** (SIL OFL futuristic geometric UI/metadata font) and upgraded display headers to **`Pixelify Sans`** (SIL OFL voxel-inspired font) while keeping **`Inter`** for body text and forms (respecting licensing — no proprietary `Mojangles` / `Minecraft Ten`).
 - Rebuilt `src/app/globals.css` with a deep dot-matrix floor (`.dot-matrix-bg`), isometric 3D ↔ Flat card perspective classes, and crisp voxel-framed accents.
 - Redesigned `NeonNexusScene` and `NeonNexusFallback` into an original **isometric voxel diorama world** featuring a framed V-portal monument, plaza fountain, community houses, broadcast tower, voxel trees, floating vivid accent cubes, and a smooth **Isometric ↔ Flat** camera rig.

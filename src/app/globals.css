@@ -103,17 +103,50 @@ body {
 }
 
 .iso-card-tilted {
-  transform: rotateX(14deg) rotateY(-12deg) rotateZ(-2deg);
-  transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms ease;
+  transform: rotateX(7deg) rotateY(-6deg) rotateZ(-1deg);
+  transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms ease, box-shadow 220ms ease;
 }
 
 .iso-card-tilted:hover {
-  transform: rotateX(6deg) rotateY(-4deg) rotateZ(0deg) translateY(-4px);
+  transform: rotateX(2deg) rotateY(-1deg) rotateZ(0deg) translateY(-6px);
 }
 
 .iso-card-flat {
   transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg);
-  transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms ease;
+  transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms ease, box-shadow 220ms ease;
+}
+
+@keyframes voxel-float {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(6deg);
+  }
+}
+
+@keyframes pixel-shimmer {
+  0%, 100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.animate-voxel-float {
+  animation: voxel-float 5.5s ease-in-out infinite;
+}
+
+.animate-pixel-shimmer {
+  animation: pixel-shimmer 2.8s ease-in-out infinite;
+}
+
+/* Readable obsidian panel that keeps the live 3D voxel world clearly visible */
+.voxel-glass {
+  background: rgba(10, 10, 18, 0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 
 /* Controlled neon & voxel frame accents */

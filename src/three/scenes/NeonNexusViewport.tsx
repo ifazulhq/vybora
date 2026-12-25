@@ -22,6 +22,10 @@ class SceneErrorBoundary extends Component<
     return { hasError: true };
   }
 
+  componentDidCatch(error: Error) {
+    console.error("NeonNexus 3D scene error:", error);
+  }
+
   render() {
     if (this.state.hasError) {
       return this.props.fallback;
@@ -32,26 +36,43 @@ class SceneErrorBoundary extends Component<
 
 const noopSubscribe = () => () => {};
 
+/**
+ * Probes WebGL support ONCE and immediately releases the probe context so
+ * React Strict Mode / re-renders never exhaust the browser's WebGL context limit.
+ */
+let cachedWebGLSupport: boolean | null = null;
+
 function getWebGLSnapshot(): boolean | null {
+  if (typeof window === "undefined") return null;
+  if (cachedWebGLSupport !== null) return cachedWebGLSupport;
+
   try {
     const canvas = document.createElement("canvas");
-    return Boolean(
-      window.WebGLRenderingContext &&
-        (canvas.getContext("webgl2") || canvas.getContext("webgl"))
-    );
+    const gl =
+      canvas.getContext("webgl2", { failIfMajorPerformanceCaveat: false }) ||
+      canvas.getContext("webgl", { failIfMajorPerformanceCaveat: false });
+    cachedWebGLSupport = Boolean(gl);
+    const loseExt = gl?.getExtension("WEBGL_lose_context");
+    loseExt?.loseContext();
   } catch {
-    return false;
+    cachedWebGLSupport = false;
   }
+
+  return cachedWebGLSupport;
 }
 
 interface NeonNexusViewportProps {
   reducedMotion: boolean;
-  viewMode?: "isometric" | "flat";
+  entered: boolean;
+  isHoveringEnter: boolean;
+  viewMode: "isometric" | "flat";
 }
 
 export function NeonNexusViewport({
   reducedMotion,
-  viewMode = "isometric",
+  entered,
+  isHoveringEnter,
+  viewMode,
 }: NeonNexusViewportProps) {
   const webglReady = useSyncExternalStore(
     noopSubscribe,
@@ -75,6 +96,8 @@ export function NeonNexusViewport({
   return (
     <SceneErrorBoundary fallback={<NeonNexusFallback reason="webgl-unavailable" />}>
       <LazyNeonNexusScene
+        entered={entered}
+        isHoveringEnter={isHoveringEnter}
         viewMode={viewMode}
         onContextLost={() => setContextLost(true)}
       />
