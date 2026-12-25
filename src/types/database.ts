@@ -17,6 +17,30 @@ export type RoomVisibility = "public" | "private" | "invite_only";
 export type RoomStatus = "active" | "ended";
 export type RoomRole = "host" | "co_host" | "viewer";
 export type PlaybackStatus = "idle" | "playing" | "paused";
+export type EventVisibility = "public" | "private";
+export type EventRsvpStatus = "going" | "interested";
+
+export type EventRow = {
+  id: string;
+  title: string;
+  description: string;
+  category: string;
+  visibility: EventVisibility;
+  starts_at: string;
+  ends_at: string | null;
+  host_id: string;
+  room_id: string | null;
+  community_id: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type EventRsvpRow = {
+  event_id: string;
+  user_id: string;
+  status: EventRsvpStatus;
+  created_at: string;
+};
 
 export type WatchRoomRow = {
   id: string;
@@ -401,6 +425,30 @@ export type Database = {
         Row: RoomMessageRow;
         Insert: Omit<RoomMessageRow, "id" | "created_at">;
         Update: never;
+        Relationships: [];
+      };
+      events: {
+        Row: EventRow;
+        Insert: Omit<
+          EventRow,
+          "id" | "created_at" | "updated_at" | "description" | "category" | "ends_at" | "room_id" | "community_id"
+        > & {
+          id?: string;
+          description?: string;
+          category?: string;
+          ends_at?: string | null;
+          room_id?: string | null;
+          community_id?: string | null;
+        };
+        Update: Partial<
+          Pick<EventRow, "title" | "description" | "category" | "visibility" | "starts_at" | "ends_at">
+        >;
+        Relationships: [];
+      };
+      event_rsvps: {
+        Row: EventRsvpRow;
+        Insert: Omit<EventRsvpRow, "created_at">;
+        Update: Partial<Pick<EventRsvpRow, "status">>;
         Relationships: [];
       };
     };

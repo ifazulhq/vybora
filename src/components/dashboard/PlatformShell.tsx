@@ -32,17 +32,14 @@ interface PlatformShellProps {
 
 const ACTIVE_NAV = [
   { href: "/dashboard", label: "Home", icon: Home },
+  { href: "/discover", label: "Discover", icon: Compass },
   { href: "/rooms", label: "Watch Rooms", icon: Tv },
-  { href: "/friends", label: "Friends", icon: Users },
   { href: "/communities", label: "Communities", icon: Hash },
+  { href: "/friends", label: "Friends", icon: Users },
   { href: "/messages", label: "Messages", icon: MessageSquare },
+  { href: "/events", label: "Events", icon: Calendar },
   { href: "/notifications", label: "Notifications", icon: Bell },
   { href: "/settings", label: "Settings", icon: Settings },
-] as const;
-
-const UPCOMING_NAV = [
-  { label: "Discover", phase: "P7", icon: Compass },
-  { label: "Events", phase: "P7", icon: Calendar },
 ] as const;
 
 const STATUS_DOT: Record<ProfileStatus, string> = {
@@ -107,29 +104,6 @@ function SidebarContent({
                   </span>
                 ) : null}
               </Link>
-            );
-          })}
-
-          <p className="px-2.5 pb-1 pt-5 font-mono text-[10px] uppercase tracking-widest text-soft/75">
-            Upcoming Phases
-          </p>
-          {UPCOMING_NAV.map((item) => {
-            const Icon = item.icon;
-            return (
-              <div
-                key={item.label}
-                aria-disabled="true"
-                title={`Planned for ${item.phase}`}
-                className="flex items-center justify-between rounded-lg px-2.5 py-2 text-sm text-soft/50 cursor-not-allowed"
-              >
-                <span className="flex items-center gap-2.5">
-                  <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  {item.label}
-                </span>
-                <span className="font-mono text-[10px] text-soft/60">
-                  {item.phase}
-                </span>
-              </div>
             );
           })}
         </nav>
