@@ -71,7 +71,12 @@ function SidebarContent({
   return (
     <div className="flex h-full flex-col justify-between bg-space border-r border-border-subtle">
       <div className="p-4">
-        <Link href="/dashboard" onClick={onNavigate} className="inline-block">
+        <Link
+          href="/?entered=true#statement"
+          onClick={onNavigate}
+          title="Back to VYBORA features"
+          className="inline-block transition-opacity hover:opacity-85"
+        >
           <VyboraWordmark size="sm" showTagline />
         </Link>
 
@@ -157,7 +162,7 @@ export function PlatformShell({
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-void text-ice flex">
+    <div className="dot-matrix-bg min-h-screen bg-void text-ice flex">
       <aside className="hidden w-64 shrink-0 md:block">
         <div className="sticky top-0 h-screen">
           <SidebarContent
@@ -195,7 +200,9 @@ export function PlatformShell({
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-border-subtle bg-space/90 px-4 backdrop-blur-md md:hidden">
-          <VyboraWordmark size="sm" />
+          <Link href="/?entered=true#statement" aria-label="Back to VYBORA features">
+            <VyboraWordmark size="sm" />
+          </Link>
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}

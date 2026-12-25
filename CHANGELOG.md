@@ -7,6 +7,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## [Unreleased]
 
 ### Isometric Voxel Redesign & Typography Upgrade
+- Upgraded `/dashboard` and `PlatformShell` with the dot-matrix voxel aesthetic, translucent `voxel-glass` cards, animated `VoxelPulseBanner` neon skyline equalizer, and 1-click Quick Launch portal grid.
+- Made the top-left **VYBORA** logo in `PlatformShell` navigate directly to the live features view (`/?entered=true#statement`, bypassing the entry splash via server `searchParams`).
+- Added prominent **Go to Dashboard** buttons across the Entry screen, left HUD rail, `01 Statement` hero, mobile drawer, closing CTA, and footer.
+- Removed every user-visible `"Phase X"` / `"Build Roadmap"` / `"Next platform milestones"` sentence across `src/` and replaced with live Neon Nexus capability badges & animated `VoxelPulseBanner`.
 - Fixed WebGL context leak inside `NeonNexusViewport` and `VirtualCinemaBackdrop` (cached single probe + `WEBGL_lose_context` cleanup) so the live 3D canvas renders reliably instead of falling back to static SVG.
 - Upgraded `NeonNexusScene` into a **living animated 3D isometric voxel world**: rippling/extruding hero V-portal monument, 1,444-tile instanced dot-matrix floor, flowing cyan voxel river with shimmering ripples/bridges/ducks, animated fountain with jumping droplets, driving voxel shuttle bus, 4-car express train, 3 walking voxel explorers, cruising airship + drifting clouds, broadcast tower with pulsing wave rings, swaying trees, and 42 floating pixel cubes.
 - Made the Entry splash HUD transparent directly over the live 3D voxel emblem (hovering `Enter →` extrudes the emblem in real time; clicking dives the camera into the isometric world).

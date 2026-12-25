@@ -38,7 +38,8 @@ export default async function PlatformLayout({
                 </code>
                 ){" "}
                 to your local <code className="font-mono">.env.local</code> file,
-                run the Phase 2 SQL migration in Supabase, and restart the server.
+                run the SQL migrations in{" "}
+                <code className="font-mono">supabase/migrations/</code>, and restart the server.
               </p>
             </div>
           </div>

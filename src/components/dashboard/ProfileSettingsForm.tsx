@@ -288,7 +288,7 @@ export function ProfileSettingsForm({
               defaultChecked={preferences?.notifications_enabled ?? true}
               className="h-4 w-4 accent-cyan"
             />
-            <span>Enable in-app notifications (Phase 3+)</span>
+            <span>Enable in-app notifications</span>
           </label>
         </div>
 

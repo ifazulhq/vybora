@@ -77,12 +77,16 @@ function Reveal({
   );
 }
 
-export function LandingExperience() {
+export function LandingExperience({
+  initialEntered = false,
+}: {
+  initialEntered?: boolean;
+}) {
   const { reducedMotion, toggleReducedMotion } = useMotionPreference();
   const { enabled: soundEnabled, volume, supported, toggleSound, setVolume } =
     useAmbientSound();
 
-  const [entered, setEntered] = useState(false);
+  const [entered, setEntered] = useState(initialEntered);
   const [isHoveringEnter, setIsHoveringEnter] = useState(false);
   const [viewMode, setViewMode] = useState<ViewMode>("isometric");
   const [activeSection, setActiveSection] = useState<string>("statement");
@@ -163,12 +167,20 @@ export function LandingExperience() {
                 <span className="h-2 w-2 bg-cyan animate-pixel-shimmer" />
                 Neon Nexus · Live 3D Voxel World
               </span>
-              <Link
-                href="/login"
-                className="voxel-glass border border-border-strong px-3 py-1.5 font-mono text-xs text-ice/85 transition-colors hover:border-cyan hover:text-cyan"
-              >
-                Skip to Sign in →
-              </Link>
+              <div className="flex items-center gap-2">
+                <Link
+                  href="/dashboard"
+                  className="voxel-glass border border-cyan/50 bg-cyan/10 px-3 py-1.5 font-mono text-xs font-bold text-cyan transition-colors hover:bg-cyan/20"
+                >
+                  Go to Dashboard →
+                </Link>
+                <Link
+                  href="/login"
+                  className="voxel-glass border border-border-strong px-3 py-1.5 font-mono text-xs text-ice/85 transition-colors hover:border-cyan hover:text-cyan"
+                >
+                  Sign in
+                </Link>
+              </div>
             </div>
 
             <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between pointer-events-auto">
@@ -365,6 +377,9 @@ export function LandingExperience() {
             </div>
 
             <div className="flex flex-col gap-2">
+              <ButtonLink href="/dashboard" variant="cyan" size="sm">
+                Go to Dashboard
+              </ButtonLink>
               <ButtonLink href="/signup" variant="primary" size="sm">
                 Get started
               </ButtonLink>
@@ -433,6 +448,9 @@ export function LandingExperience() {
             </button>
           </div>
           <div className="mt-4 grid grid-cols-2 gap-2">
+            <ButtonLink href="/dashboard" variant="cyan" size="md" className="col-span-2">
+              Go to Dashboard
+            </ButtonLink>
             <ButtonLink href="/login" variant="secondary" size="md">
               Sign in
             </ButtonLink>
@@ -473,9 +491,12 @@ export function LandingExperience() {
               </p>
 
               <div className="mt-7 flex flex-wrap items-center gap-3">
-                <ButtonLink href="/signup" variant="primary" size="lg">
-                  Enter VYBORA
+                <ButtonLink href="/dashboard" variant="primary" size="lg">
+                  Go to Dashboard
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </ButtonLink>
+                <ButtonLink href="/signup" variant="secondary" size="lg">
+                  Create Account
                 </ButtonLink>
                 <button
                   type="button"
@@ -848,9 +869,12 @@ export function LandingExperience() {
               communities, voice lounges, and Virtual Cinema nights.
             </p>
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-              <ButtonLink href="/signup" variant="primary" size="lg">
-                Create account
+              <ButtonLink href="/dashboard" variant="primary" size="lg">
+                Go to Dashboard
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </ButtonLink>
+              <ButtonLink href="/signup" variant="cyan" size="lg">
+                Create account
               </ButtonLink>
               <ButtonLink href="/login" variant="secondary" size="lg">
                 Sign in
