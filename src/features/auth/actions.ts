@@ -18,7 +18,7 @@ export interface ActionState {
 }
 
 const NOT_CONFIGURED_MESSAGE =
-  "Supabase is not configured yet. Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY to your local .env.local file.";
+  "Supabase is not configured yet. Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY (or legacy NEXT_PUBLIC_SUPABASE_ANON_KEY) to your local .env.local file.";
 
 function firstFieldErrors(
   issues: ReadonlyArray<{ path: PropertyKey[]; message: string }>

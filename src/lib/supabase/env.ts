@@ -3,15 +3,23 @@ export interface SupabasePublicConfig {
   anonKey: string;
 }
 
-const PLACEHOLDER_MARKERS = ["your-project-ref", "your-supabase-anon-key"];
+const PLACEHOLDER_MARKERS = [
+  "your-project-ref",
+  "your-supabase-anon-key",
+  "your-supabase-publishable-key",
+];
 
 /**
  * Safely reads public Supabase credentials without crashing when .env.local
- * has not been populated yet.
+ * has not been populated yet. Supports both the current publishable key
+ * (`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`) and legacy anon key
+ * (`NEXT_PUBLIC_SUPABASE_ANON_KEY`).
  */
 export function getSupabasePublicConfig(): SupabasePublicConfig | null {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
-  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
+  const anonKey =
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim() ||
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
 
   if (!url || !anonKey) return null;
   if (PLACEHOLDER_MARKERS.some((marker) => url.includes(marker) || anonKey.includes(marker))) {

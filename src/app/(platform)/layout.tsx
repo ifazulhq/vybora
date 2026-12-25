@@ -30,8 +30,13 @@ export default async function PlatformLayout({
                 Add <code className="font-mono text-cyan">NEXT_PUBLIC_SUPABASE_URL</code>{" "}
                 and{" "}
                 <code className="font-mono text-cyan">
-                  NEXT_PUBLIC_SUPABASE_ANON_KEY
+                  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
                 </code>{" "}
+                (or legacy{" "}
+                <code className="font-mono text-soft">
+                  NEXT_PUBLIC_SUPABASE_ANON_KEY
+                </code>
+                ){" "}
                 to your local <code className="font-mono">.env.local</code> file,
                 run the Phase 2 SQL migration in Supabase, and restart the server.
               </p>

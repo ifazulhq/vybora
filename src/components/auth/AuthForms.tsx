@@ -81,8 +81,13 @@ function AuthCardLayout({
                 <code className="font-mono text-cyan">NEXT_PUBLIC_SUPABASE_URL</code>{" "}
                 and{" "}
                 <code className="font-mono text-cyan">
-                  NEXT_PUBLIC_SUPABASE_ANON_KEY
+                  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
                 </code>{" "}
+                (or legacy{" "}
+                <code className="font-mono text-soft">
+                  NEXT_PUBLIC_SUPABASE_ANON_KEY
+                </code>
+                ){" "}
                 to <code className="font-mono">.env.local</code> and restart the
                 dev server.
               </span>
