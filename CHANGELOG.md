@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Phase 10 — Optional Expansion (Virtual Cinema, Mobile Strategy & Official Embeds)
+- **Additional official media providers:** Added `src/features/watch-rooms/media-providers.ts` and `OfficialEmbedPlayer` supporting official **Vimeo** and **Twitch** (channel & VOD) embeds alongside YouTube (no downloading, proxying, or DRM circumvention). Extended CSP `frame-src` in `next.config.ts`.
+- **Virtual cinema:** Built opt-in, lazy-loaded 3D **Neon Nexus** theater seating (`VirtualCinemaScene` / `VirtualCinemaBackdrop`) with WebGL fallback and reduced-motion support (`VirtualCinemaFallback`), toggled directly inside `WatchRoomClient`.
+- **Mobile app strategy:** Added native Next.js PWA manifest (`src/app/manifest.ts`), SVG app icon (`src/app/icon.svg`), `/offline` recovery page, and React Native / Expo roadmap (`docs/mobile-app-strategy.md`).
+- Expanded unit tests (`tests/core.test.ts`) to cover Vimeo, Twitch, reserved route, and unsafe URL parsing.
+
 ### Live Verification & Polish
 - Verified live `/api/health` (`supabaseConfigured: true`, `livekitConfigured: true`), `/api/livekit/status`, fail-closed `401` on unauthenticated `POST /api/livekit/token`, security headers, public `200` routes, and protected `307` redirects.
 - Expanded `src/lib/supabase/proxy.ts` `PROTECTED_PREFIXES` to cover all 10 platform routes and preserve query strings (e.g., private room `?invite=...`) across login redirects.
