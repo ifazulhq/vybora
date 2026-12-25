@@ -5,9 +5,16 @@ import { createClient } from "@/lib/supabase/server";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { getLiveKitRoomName, getLiveKitServerConfig } from "@/lib/livekit/env";
 
-const tokenRequestSchema = z.object({
-  roomId: z.string().uuid("Invalid room identifier."),
-});
+const tokenRequestSchema = z
+  .object({
+    roomId: z.string().uuid("Invalid room identifier.").optional(),
+    channelId: z.string().uuid("Invalid channel identifier.").optional(),
+    mode: z.enum(["screen", "voice"]).optional().default("screen"),
+  })
+  .refine(
+    (d) => Boolean(d.roomId) !== Boolean(d.channelId),
+    "Provide either roomId or channelId."
+  );
 
 export async function POST(request: NextRequest) {
   let body: unknown;
@@ -61,32 +68,64 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  // Enforce server-side room participation and role
-  const { data: participant } = await supabase
-    .from("room_participants")
-    .select("role")
-    .eq("room_id", parsed.data.roomId)
-    .eq("user_id", user.id)
-    .maybeSingle();
+  let lkRoomName = "";
+  let roleLabel = "viewer";
+  let canPublish = false;
 
-  if (!participant) {
-    return NextResponse.json(
-      { error: "You must join this room before requesting a media token." },
-      { status: 403 }
-    );
-  }
+  if (parsed.data.roomId) {
+    const { data: participant } = await supabase
+      .from("room_participants")
+      .select("role")
+      .eq("room_id", parsed.data.roomId)
+      .eq("user_id", user.id)
+      .maybeSingle();
 
-  const { data: room } = await supabase
-    .from("watch_rooms")
-    .select("status")
-    .eq("id", parsed.data.roomId)
-    .maybeSingle();
+    if (!participant) {
+      return NextResponse.json(
+        { error: "You must join this room before requesting a media token." },
+        { status: 403 }
+      );
+    }
 
-  if (!room || room.status !== "active") {
-    return NextResponse.json(
-      { error: "This watch room is no longer active." },
-      { status: 410 }
-    );
+    const { data: room } = await supabase
+      .from("watch_rooms")
+      .select("status")
+      .eq("id", parsed.data.roomId)
+      .maybeSingle();
+
+    if (!room || room.status !== "active") {
+      return NextResponse.json(
+        { error: "This watch room is no longer active." },
+        { status: 410 }
+      );
+    }
+
+    roleLabel = participant.role;
+    lkRoomName =
+      parsed.data.mode === "voice"
+        ? `vybora-voice-${parsed.data.roomId}`
+        : getLiveKitRoomName(parsed.data.roomId);
+    // In voice/video mode any participant can opt in to mic/cam; screen-share stays host/co-host only
+    canPublish =
+      parsed.data.mode === "voice" ||
+      participant.role === "host" ||
+      participant.role === "co_host";
+  } else if (parsed.data.channelId) {
+    const { data: canAccess } = await supabase.rpc("can_access_channel", {
+      p_channel_id: parsed.data.channelId,
+      p_user_id: user.id,
+    });
+
+    if (!canAccess) {
+      return NextResponse.json(
+        { error: "You do not have access to this community voice channel." },
+        { status: 403 }
+      );
+    }
+
+    lkRoomName = `vybora-ch-${parsed.data.channelId}`;
+    roleLabel = "member";
+    canPublish = true;
   }
 
   const { data: profile } = await supabase
@@ -95,9 +134,6 @@ export async function POST(request: NextRequest) {
     .eq("id", user.id)
     .maybeSingle();
 
-  const canPublishScreen =
-    participant.role === "host" || participant.role === "co_host";
-
   const token = new AccessToken(livekit.apiKey, livekit.apiSecret, {
     identity: user.id,
     name: profile?.display_name || profile?.username || "Explorer",
@@ -105,10 +141,10 @@ export async function POST(request: NextRequest) {
   });
 
   token.addGrant({
-    room: getLiveKitRoomName(parsed.data.roomId),
+    room: lkRoomName,
     roomJoin: true,
     canSubscribe: true,
-    canPublish: canPublishScreen,
+    canPublish,
     canPublishData: true,
   });
 
@@ -117,8 +153,8 @@ export async function POST(request: NextRequest) {
   return NextResponse.json({
     token: jwt,
     url: livekit.url,
-    role: participant.role,
-    canPublishScreen,
+    role: roleLabel,
+    canPublish,
     expiresInSeconds: 900,
   });
 }

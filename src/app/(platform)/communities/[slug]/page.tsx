@@ -13,6 +13,7 @@ import {
   MessageThread,
   type SenderInfo,
 } from "@/components/messaging/MessageThread";
+import { VoiceVideoLounge } from "@/components/media/VoiceVideoLounge";
 import { ReportButton } from "@/components/moderation/ReportModal";
 import { StatusBadge } from "@/components/ui/StatePatterns";
 import type { MessageReactionRow, MessageRow } from "@/types/database";
@@ -291,19 +292,27 @@ export default async function CommunityDetailPage({
               hasMoreInitial={hasMoreInitial}
               placeholder={`Message #${activeChannel.name}…`}
             />
+          ) : activeChannel?.type === "voice" ? (
+            <VoiceVideoLounge
+              channelId={activeChannel.id}
+              title={`#${activeChannel.name}`}
+            />
           ) : (
             <div className="flex min-h-[360px] flex-col items-center justify-center rounded-2xl border border-dashed border-border-strong bg-space p-8 text-center">
-              <StatusBadge tone={activeChannel?.type === "watch" ? "purple" : "cyan"}>
-                {activeChannel?.type === "watch" ? "Phase 4" : "Phase 6"}
-              </StatusBadge>
+              <StatusBadge tone="purple">Watch Lounge</StatusBadge>
               <h2 className="mt-4 font-display text-xl font-semibold text-ice">
-                #{activeChannel?.name ?? "channel"}
+                #{activeChannel?.name ?? "watch-lounge"}
               </h2>
               <p className="mt-2 max-w-md text-sm text-soft">
-                {activeChannel?.type === "watch"
-                  ? "Synchronized YouTube watch rooms arrive in Phase 4."
-                  : "WebRTC voice & video lounges arrive in Phase 6."}
+                Create or join a synchronized YouTube or screen-share room from
+                the Watch Rooms page.
               </p>
+              <Link
+                href="/rooms"
+                className="mt-5 rounded-lg border border-purple/60 bg-purple px-4 py-2 text-xs font-medium text-ice hover:bg-[#a063ff]"
+              >
+                Open Watch Rooms
+              </Link>
             </div>
           )}
         </section>

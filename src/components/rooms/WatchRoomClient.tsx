@@ -9,6 +9,7 @@ import {
   Copy,
   Lock,
   LogOut,
+  Mic,
   MonitorUp,
   Power,
   Send,
@@ -42,6 +43,17 @@ const LazyScreenSharePanel = dynamic(
   {
     ssr: false,
     loading: () => <LoadingPanel label="Loading WebRTC screen share…" />,
+  }
+);
+
+const LazyVoiceVideoLounge = dynamic(
+  () =>
+    import("@/components/media/VoiceVideoLounge").then(
+      (mod) => mod.VoiceVideoLounge
+    ),
+  {
+    ssr: false,
+    loading: () => <LoadingPanel label="Loading voice & video lounge…" />,
   }
 );
 import type {
@@ -88,7 +100,9 @@ export function WatchRoomClient({
     useState<Record<string, MemberProfile>>(initialProfileMap);
 
   const [tab, setTab] = useState<"chat" | "members">("chat");
-  const [mediaMode, setMediaMode] = useState<"youtube" | "screenshare">("youtube");
+  const [mediaMode, setMediaMode] = useState<"youtube" | "screenshare" | "voice">(
+    "youtube"
+  );
   const [inviteCopied, setInviteCopied] = useState(false);
   const [commandError, setCommandError] = useState<string | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
@@ -360,6 +374,20 @@ export function WatchRoomClient({
               <MonitorUp className="h-3.5 w-3.5" aria-hidden="true" />
               Screen Share (SFU)
             </button>
+            <button
+              role="tab"
+              type="button"
+              aria-selected={mediaMode === "voice"}
+              onClick={() => setMediaMode("voice")}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                mediaMode === "voice"
+                  ? "bg-pink/20 text-[#ff8fdc]"
+                  : "text-soft hover:text-ice"
+              }`}
+            >
+              <Mic className="h-3.5 w-3.5" aria-hidden="true" />
+              Voice &amp; Video
+            </button>
           </div>
 
           {mediaMode === "youtube" ? (
@@ -368,10 +396,15 @@ export function WatchRoomClient({
               canControl={canControl}
               onCommand={handlePlaybackCommand}
             />
-          ) : (
+          ) : mediaMode === "screenshare" ? (
             <LazyScreenSharePanel
               roomId={room.id}
               canPublishScreen={canControl}
+            />
+          ) : (
+            <LazyVoiceVideoLounge
+              roomId={room.id}
+              title="Room Voice & Video"
             />
           )}
         </div>
