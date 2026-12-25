@@ -6,6 +6,29 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Phase 4 — Watch Rooms & Synchronized YouTube
+- Added SQL migration `supabase/migrations/20261225000003_phase4_watch_rooms.sql` with `watch_rooms`, `room_participants`, `room_invites`, `room_playback_state`, `room_messages`, atomic `join_watch_room` RPC (enforcing lock, privacy, invite expiry/uses, and capacity), strict RLS policies, and Realtime publication setup.
+- Added safe YouTube URL/ID parser and Zod schemas (`src/features/watch-rooms/schemas.ts`) plus server-authorized room and playback actions (`src/features/watch-rooms/actions.ts`).
+- Built `YouTubeSyncPlayer` using the official YouTube IFrame Player API with drift correction (`2.5s` threshold), late-joiner sync, embed/restriction error handling, and explicit `EMBEDDED YOUTUBE SYNC` indicator.
+- Built `WatchRoomClient` with dominant video surface, live chat, participant list, host/co-host controls (load video, play/pause/restart, invite link, lock/unlock, promote/demote co-host, kick, end room), and inline report trigger.
+- Added `/rooms` and `/rooms/[id]` routes and linked **Watch Rooms** in `PlatformShell`.
+
+### Phase 3 — Friends, Communities & Messaging
+- Added support for `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (with fallback to legacy `NEXT_PUBLIC_SUPABASE_ANON_KEY`) on `feat/auth-profiles` (`585c346`).
+- Added SQL migration `supabase/migrations/20261225000002_phase3_social_messaging.sql` with `friend_requests`, `friendships`, `blocks`, `communities`, `community_memberships`, `community_channels`, `conversations`, `conversation_participants`, `messages`, `message_reactions`, `notifications`, `reports`, helper functions, strict RLS policies, and Realtime publication setup.
+- Added sliding-window rate limiter baseline (`src/lib/rate-limit.ts`) for friend requests, messages, and reports.
+- Implemented server-validated domain actions for social graph (friend requests, canonical friendships, block/unblock cleanup), communities (create/join/leave, role-gated channels, role management), messaging (DMs/groups, block checks, edit/soft-delete, emoji reactions, notifications), and private moderation reports.
+- Updated `PlatformShell` sidebar with active `Friends`, `Communities`, `Messages`, and `Notifications` (with unread badge count) routes.
+- Built shared realtime `MessageThread` component with Supabase Realtime `postgres_changes` subscriptions, "Load earlier" pagination, replies, edit/delete, emoji reactions, and inline report button.
+
+### Phase 2 — Backend Foundation, Auth & Profiles
+- Merged `feat/landing-experience` into `main` (`c750fa5`).
+- Added `@supabase/supabase-js`, `@supabase/ssr`, and `zod`; removed unused `@eslint/eslintrc`.
+- Added SQL migration `supabase/migrations/20261225000001_phase2_profiles.sql` with `profiles`, `user_preferences`, auto-provisioning trigger, and strict Row Level Security (RLS) policies.
+- Added typed Supabase helpers (`src/lib/supabase/*`), Next.js 16 `src/proxy.ts` session refresh & route protection, and safe env detection.
+- Implemented server-validated auth flows (sign up, sign in, Google OAuth, sign out, forgot/reset password, PKCE `/auth/callback`) with open-redirect sanitization and email-enumeration protection.
+- Built protected Discord-inspired `PlatformShell`, `/dashboard`, and persisted `/settings` profile & privacy editor.
+
 ### Phase 1 — Brand, Design System & Immersive Neon Nexus Landing
 - Scaffolded Next.js 16 App Router with React 19, TypeScript strict mode (`5.9.3`), Tailwind CSS v4, and ESLint 9.
 - Added brand design tokens, `Space Grotesk` / `Inter` / `JetBrains Mono` typography (`next/font/google`), and original V-shaped voxel portal emblem (`VyboraLogo`).

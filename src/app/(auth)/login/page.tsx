@@ -1,11 +1,23 @@
 import type { Metadata } from "next";
-import { AuthShell } from "@/components/auth/AuthShell";
+import { LoginForm } from "@/components/auth/AuthForms";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 
 export const metadata: Metadata = {
   title: "Sign in",
-  description: "VYBORA sign-in visual shell (Phase 1 preview).",
+  description: "Sign in to your VYBORA account.",
 };
 
-export default function LoginPage() {
-  return <AuthShell mode="login" />;
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ next?: string; error?: string }>;
+}) {
+  const params = await searchParams;
+  return (
+    <LoginForm
+      configured={isSupabaseConfigured()}
+      nextPath={params.next}
+      initialError={params.error}
+    />
+  );
 }
