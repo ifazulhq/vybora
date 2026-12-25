@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Oxanium, Pixelify_Sans } from "next/font/google";
+import { AmbientSoundProvider } from "@/components/audio/AmbientSoundProvider";
 import "./globals.css";
 
 const pixelifySans = Pixelify_Sans({
@@ -61,7 +62,7 @@ export default function RootLayout({
         <a href="#main-content" className="skip-link">
           Skip to main content
         </a>
-        {children}
+        <AmbientSoundProvider>{children}</AmbientSoundProvider>
       </body>
     </html>
   );

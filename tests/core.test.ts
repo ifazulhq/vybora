@@ -8,6 +8,11 @@ import {
 import { sanitizeNextPath } from "../src/features/auth/schemas.ts";
 import { canonicalPair } from "../src/features/social/schemas.ts";
 import { checkRateLimit } from "../src/lib/rate-limit.ts";
+import {
+  shouldDomMediaMuteAmbient,
+  shouldMuteAmbientForMedia,
+  shouldYouTubeMuteAmbient,
+} from "../src/lib/ambient-music-policy.ts";
 
 describe("extractYouTubeVideoId", () => {
   it("extracts raw 11-character video IDs", () => {
@@ -114,5 +119,81 @@ describe("parseMediaProviderUrl & buildOfficialEmbedUrl", () => {
     assert.equal(parseMediaProviderUrl("https://www.twitch.tv/settings"), null);
     assert.equal(parseMediaProviderUrl("https://pirate-stream.example/watch"), null);
     assert.equal(parseMediaProviderUrl("javascript:alert(1)"), null);
+  });
+});
+
+describe("ambient-music-policy (auto-mute for video audio)", () => {
+  it("mutes ambient music only when sound is enabled and media audio is active", () => {
+    assert.equal(shouldMuteAmbientForMedia(false, 0), false);
+    assert.equal(shouldMuteAmbientForMedia(false, 2), false);
+    assert.equal(shouldMuteAmbientForMedia(true, 0), false);
+    assert.equal(shouldMuteAmbientForMedia(true, 1), true);
+  });
+
+  it("mutes ambient music only when YouTube video is playing with audible sound", () => {
+    assert.equal(shouldYouTubeMuteAmbient(1, false, 80), true);
+    assert.equal(shouldYouTubeMuteAmbient(1, true, 80), false);
+    assert.equal(shouldYouTubeMuteAmbient(1, false, 0), false);
+    assert.equal(shouldYouTubeMuteAmbient(2, false, 80), false); // paused
+    assert.equal(shouldYouTubeMuteAmbient(0, false, 80), false); // ended
+    assert.equal(shouldYouTubeMuteAmbient(null, false, 100), false);
+  });
+
+  it("ignores muted/paused videos and silent webcam streams without audio tracks", () => {
+    assert.equal(
+      shouldDomMediaMuteAmbient({
+        tagName: "VIDEO",
+        paused: false,
+        ended: false,
+        muted: false,
+        volume: 1,
+        hasLiveAudioTrack: true,
+      }),
+      true
+    );
+    assert.equal(
+      shouldDomMediaMuteAmbient({
+        tagName: "VIDEO",
+        paused: false,
+        ended: false,
+        muted: false,
+        volume: 1,
+        hasLiveAudioTrack: false,
+      }),
+      false
+    );
+    assert.equal(
+      shouldDomMediaMuteAmbient({
+        tagName: "VIDEO",
+        paused: false,
+        ended: false,
+        muted: true,
+        volume: 1,
+        hasLiveAudioTrack: true,
+      }),
+      false
+    );
+    assert.equal(
+      shouldDomMediaMuteAmbient({
+        tagName: "AUDIO",
+        paused: false,
+        ended: false,
+        muted: false,
+        volume: 0.5,
+        hasLiveAudioTrack: true,
+      }),
+      true
+    );
+    assert.equal(
+      shouldDomMediaMuteAmbient({
+        tagName: "AUDIO",
+        paused: true,
+        ended: false,
+        muted: false,
+        volume: 1,
+        hasLiveAudioTrack: true,
+      }),
+      false
+    );
   });
 });

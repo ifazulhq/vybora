@@ -146,6 +146,20 @@ body {
   }
 }
 
+@keyframes voxel-eq {
+  0%, 100% {
+    transform: scaleY(0.28);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.animate-voxel-eq {
+  transform-origin: bottom;
+  animation: voxel-eq 0.72s steps(4, end) infinite;
+}
+
 .animate-voxel-float {
   animation: voxel-float 5.5s ease-in-out infinite;
 }

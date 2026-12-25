@@ -22,6 +22,7 @@ import {
 import { signOutAction } from "@/features/auth/actions";
 import { VyboraWordmark } from "@/components/brand/VyboraLogo";
 import { VoxelRouteTransition } from "@/components/navigation/VoxelRouteTransition";
+import { SoundToggleButton } from "@/components/audio/SoundToggleButton";
 import { SidebarVoxelBackdrop } from "@/three/scenes/SidebarVoxelBackdrop";
 import type { ProfileStatus } from "@/types/database";
 
@@ -255,8 +256,9 @@ function SidebarContent({
         </nav>
       </div>
 
-      {/* Bottom framed voxel user dock */}
-      <div className="relative z-10 border-t border-ice/12 bg-void/80 p-3 backdrop-blur-xs">
+      {/* Bottom sound control + framed voxel user dock */}
+      <div className="relative z-10 space-y-2.5 border-t border-ice/12 bg-void/80 p-3 backdrop-blur-xs">
+        <SoundToggleButton variant="panel" />
         <div className="flex items-center gap-2.5 border border-ice/20 bg-space/90 px-2.5 py-2">
           <div className="relative flex h-8 w-8 shrink-0 items-center justify-center border-2 border-purple/60 bg-purple/25 font-display text-sm font-bold text-ice">
             {(displayName || email).slice(0, 1).toUpperCase()}
@@ -369,18 +371,21 @@ export function PlatformShell({
           <Link href="/?entered=true#statement" aria-label="Back to VYBORA features">
             <VyboraWordmark size="sm" />
           </Link>
-          <button
-            type="button"
-            onClick={() => setMobileOpen((prev) => !prev)}
-            aria-label={mobileOpen ? "Close menu" : "Open menu"}
-            className="inline-flex h-9 w-9 items-center justify-center border border-border-strong bg-void text-ice"
-          >
-            {mobileOpen ? (
-              <X className="h-4 w-4" aria-hidden="true" />
-            ) : (
-              <Menu className="h-4 w-4" aria-hidden="true" />
-            )}
-          </button>
+          <div className="flex items-center gap-2">
+            <SoundToggleButton variant="compact" />
+            <button
+              type="button"
+              onClick={() => setMobileOpen((prev) => !prev)}
+              aria-label={mobileOpen ? "Close menu" : "Open menu"}
+              className="inline-flex h-9 w-9 items-center justify-center border border-border-strong bg-void text-ice"
+            >
+              {mobileOpen ? (
+                <X className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Menu className="h-4 w-4" aria-hidden="true" />
+              )}
+            </button>
+          </div>
         </header>
 
         <main id="main-content" className="mx-auto w-full max-w-6xl flex-1 p-5 sm:p-8">

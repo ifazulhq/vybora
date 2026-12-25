@@ -18,13 +18,11 @@ import {
   Square,
   Users,
   Video,
-  Volume2,
-  VolumeX,
   X,
 } from "lucide-react";
 import { BRAND, COMMUNITY_PILLARS, CONCEPT_ROOMS } from "@/config/brand";
-import { useAmbientSound } from "@/hooks/useAmbientSound";
 import { useMotionPreference } from "@/hooks/useMotionPreference";
+import { SoundToggleButton } from "@/components/audio/SoundToggleButton";
 import { NeonNexusViewport } from "@/three/scenes/NeonNexusViewport";
 import { MarketingFooter } from "@/components/marketing/MarketingFooter";
 import { ButtonLink } from "@/components/ui/Button";
@@ -85,8 +83,6 @@ export function LandingExperience({
   isAuthenticated?: boolean;
 }) {
   const { reducedMotion, toggleReducedMotion } = useMotionPreference();
-  const { enabled: soundEnabled, volume, supported, toggleSound, setVolume } =
-    useAmbientSound();
 
   const [entered, setEntered] = useState(initialEntered);
   const [isHoveringEnter, setIsHoveringEnter] = useState(false);
@@ -170,6 +166,7 @@ export function LandingExperience({
                 Neon Nexus · Live 3D Voxel World
               </span>
               <div className="flex items-center gap-2">
+                <SoundToggleButton variant="compact" />
                 {isAuthenticated ? (
                   <Link
                     href="/dashboard"
@@ -336,44 +333,13 @@ export function LandingExperience({
                 </div>
               </div>
 
-              {/* Sound On/Off */}
-              {supported ? (
-                <div className="mt-5 space-y-1.5">
-                  <p className="font-mono text-[10px] uppercase tracking-widest text-soft">
-                    Sound :
-                  </p>
-                  <div className="flex items-center gap-2 font-mono text-xs">
-                    <button
-                      type="button"
-                      onClick={() => void toggleSound()}
-                      className={
-                        soundEnabled
-                          ? "font-bold text-cyan"
-                          : "text-soft hover:text-ice"
-                      }
-                    >
-                      {soundEnabled ? "On" : "Off"}
-                    </button>
-                    {soundEnabled ? (
-                      <Volume2 className="h-3.5 w-3.5 text-cyan" aria-hidden="true" />
-                    ) : (
-                      <VolumeX className="h-3.5 w-3.5 text-soft" aria-hidden="true" />
-                    )}
-                  </div>
-                  {soundEnabled ? (
-                    <input
-                      type="range"
-                      min={0}
-                      max={1}
-                      step={0.05}
-                      value={volume}
-                      onChange={(e) => setVolume(Number.parseFloat(e.target.value))}
-                      aria-label="Ambient sound volume"
-                      className="h-1 w-full accent-cyan cursor-pointer"
-                    />
-                  ) : null}
-                </div>
-              ) : null}
+              {/* Active Voxel Sound On/Off Toggle */}
+              <div className="mt-5 space-y-1.5 border-t border-border-subtle pt-4">
+                <p className="font-mono text-[10px] uppercase tracking-widest text-soft">
+                  Sound :
+                </p>
+                <SoundToggleButton variant="panel" />
+              </div>
 
               {/* Reduced Motion Toggle */}
               <div className="mt-4">
@@ -468,6 +434,7 @@ export function LandingExperience({
             >
               Motion: {reducedMotion ? "Low" : "Full"}
             </button>
+            <SoundToggleButton variant="compact" />
           </div>
           <div className="mt-4 grid grid-cols-2 gap-2">
             {isAuthenticated ? (
