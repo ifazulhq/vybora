@@ -3,8 +3,8 @@ import { LoginForm } from "@/components/auth/AuthForms";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 
 export const metadata: Metadata = {
-  title: "Sign in",
-  description: "Sign in to your VYBORA account.",
+  title: "Sign in with Google",
+  description: "Sign in to your VYBORA account using Google.",
 };
 
 export default async function LoginPage({

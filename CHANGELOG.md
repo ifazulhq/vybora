@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## [Unreleased]
 
 ### Isometric Voxel Redesign & Typography Upgrade
+- Switched authentication to **Google OAuth only**: redesigned `/login` and `/signup` into crisp Google-only voxel auth cards (`Continue with Google` / `Sign up with Google` with `prompt: "select_account"` and pending redirect spinner), removed email/password Server Actions from `src/features/auth/actions.ts`, and redirected `/forgot-password` and `/reset-password` to `/login`.
 - Added **Profile Pictures & Voxel Avatar Catalog**: 12 original Neon Nexus pixel/voxel SVGs in `public/avatars/` (`src/config/avatars.ts`), gallery photo upload with client-side 512×512 square crop & WebP compression (strips EXIF metadata) + server-side magic-byte/MIME/size validation (`uploadAvatarAction`, `avatar-policy.ts`), `AvatarPicker` in `/settings`, and reusable `UserAvatar` across `PlatformShell`, `/dashboard`, and `/friends`. Raised `experimental.serverActions.bodySizeLimit` to `3mb` in `next.config.ts`.
 - Added **Host Watch Room Deletion**: `deleteWatchRoomAction` (UUID + explicit host check) and inline two-step confirm `DeleteRoomButton` on `/rooms` host cards and inside `/rooms/[id]` header controls (distinct from `End room`).
 - Added SQL migration `supabase/migrations/20261226000008_avatars_and_room_delete.sql` creating the public `avatars` Storage bucket (2 MB, PNG/JPEG/WebP/GIF, owner-scoped RLS) and host `DELETE` grant & RLS policy on `public.watch_rooms`. Expanded unit tests in `tests/core.test.ts`.
