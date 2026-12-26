@@ -8,6 +8,7 @@ import {
   updateProfileAction,
 } from "@/features/profiles/actions";
 import type { ProfileRow, UserPreferencesRow } from "@/types/database";
+import { AvatarPicker } from "@/components/profile/AvatarPicker";
 
 const INITIAL_STATE: ActionState = { status: "idle" };
 
@@ -66,6 +67,11 @@ export function ProfileSettingsForm({
         </div>
 
         <Feedback state={profileState} />
+
+        <AvatarPicker
+          initialUrl={profile?.avatar_url ?? null}
+          displayName={profile?.display_name || profile?.username || "Explorer"}
+        />
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
@@ -288,7 +294,7 @@ export function ProfileSettingsForm({
               defaultChecked={preferences?.notifications_enabled ?? true}
               className="h-4 w-4 accent-cyan"
             />
-            <span>Enable in-app notifications (Phase 3+)</span>
+            <span>Enable in-app notifications</span>
           </label>
         </div>
 

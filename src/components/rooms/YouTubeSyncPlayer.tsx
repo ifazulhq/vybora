@@ -3,12 +3,16 @@
 import { useEffect, useRef, useState } from "react";
 import { AlertTriangle, Pause, Play, RefreshCw, RotateCcw } from "lucide-react";
 import { extractYouTubeVideoId } from "@/features/watch-rooms/schemas";
+import { useAmbientSound } from "@/hooks/useAmbientSound";
+import { shouldYouTubeMuteAmbient } from "@/lib/ambient-music-policy";
 import type { RoomPlaybackStateRow } from "@/types/database";
 
 interface YTPlayerInstance {
   destroy: () => void;
   getCurrentTime: () => number;
   getPlayerState: () => number;
+  getVolume?: () => number;
+  isMuted?: () => boolean;
   loadVideoById: (videoId: string, startSeconds?: number) => void;
   cueVideoById: (videoId: string, startSeconds?: number) => void;
   playVideo: () => void;
@@ -25,6 +29,7 @@ interface YTGlobal {
       playerVars?: Record<string, string | number>;
       events?: {
         onReady?: () => void;
+        onStateChange?: (event: { data: number }) => void;
         onError?: (event: { data: number }) => void;
       };
     }
@@ -107,9 +112,11 @@ export function YouTubeSyncPlayer({
   canControl,
   onCommand,
 }: YouTubeSyncPlayerProps) {
+  const { setMediaAudioActive } = useAmbientSound();
   const containerRef = useRef<HTMLDivElement>(null);
   const playerRef = useRef<YTPlayerInstance | null>(null);
   const loadedVideoIdRef = useRef<string | null>(null);
+  const ytStateRef = useRef<number | null>(null);
 
   const [ready, setReady] = useState(false);
   const [embedError, setEmbedError] = useState<string | null>(null);
@@ -146,6 +153,20 @@ export function YouTubeSyncPlayer({
             loadedVideoIdRef.current = playback.youtube_video_id;
             setReady(true);
           },
+          onStateChange: (event) => {
+            if (!active) return;
+            ytStateRef.current = event.data;
+            try {
+              const muted = playerRef.current?.isMuted?.() ?? false;
+              const vol = playerRef.current?.getVolume?.() ?? 100;
+              setMediaAudioActive(
+                "youtube-sync",
+                shouldYouTubeMuteAmbient(event.data, muted, vol)
+              );
+            } catch {
+              setMediaAudioActive("youtube-sync", event.data === 1);
+            }
+          },
           onError: (event) => {
             if (!active) return;
             setEmbedError(
@@ -159,6 +180,8 @@ export function YouTubeSyncPlayer({
 
     return () => {
       active = false;
+      setMediaAudioActive("youtube-sync", false);
+      ytStateRef.current = null;
       playerRef.current?.destroy();
       playerRef.current = null;
       loadedVideoIdRef.current = null;
@@ -166,6 +189,32 @@ export function YouTubeSyncPlayer({
     // Initialize player instance once per mount
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Poll YouTube mute/volume while playing so toggling video mute instantly restores/ducks music
+  useEffect(() => {
+    if (!ready) return;
+    const check = () => {
+      const player = playerRef.current;
+      if (!player) return;
+      try {
+        const state = ytStateRef.current ?? player.getPlayerState?.() ?? null;
+        const muted = player.isMuted?.() ?? false;
+        const vol = player.getVolume?.() ?? 100;
+        setMediaAudioActive(
+          "youtube-sync",
+          shouldYouTubeMuteAmbient(state, muted, vol)
+        );
+      } catch {
+        // Ignore transient API readiness errors
+      }
+    };
+
+    const interval = window.setInterval(check, 350);
+    return () => {
+      window.clearInterval(interval);
+      setMediaAudioActive("youtube-sync", false);
+    };
+  }, [ready, setMediaAudioActive]);
 
   // Reconcile authoritative room playback state whenever it updates
   useEffect(() => {

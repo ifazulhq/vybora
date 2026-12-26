@@ -74,14 +74,14 @@ export async function createCommunityAction(
       community_id: community.id,
       name: "watch-lounge",
       type: "watch",
-      description: "Watch room channel (Phase 4)",
+      description: "Shared watch room lounge",
       position: 1,
     },
     {
       community_id: community.id,
       name: "voice-deck",
       type: "voice",
-      description: "Voice lounge channel (Phase 6)",
+      description: "Live voice & video lounge",
       position: 2,
     },
   ]);

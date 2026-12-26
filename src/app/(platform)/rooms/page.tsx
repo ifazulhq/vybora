@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight, Globe, Lock, Tv } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { CreateRoomForm } from "@/components/rooms/CreateRoomForm";
+import { DeleteRoomButton } from "@/components/rooms/DeleteRoomButton";
 import { EmptyState, StatusBadge } from "@/components/ui/StatePatterns";
 
 export const metadata: Metadata = {
@@ -77,39 +78,57 @@ export default async function WatchRoomsPage() {
           />
         ) : (
           <div className="grid gap-4 sm:grid-cols-2">
-            {myRooms.map((room) => (
-              <Link
-                key={room.id}
-                href={`/rooms/${room.id}`}
-                className="group flex flex-col justify-between rounded-2xl border border-border-subtle bg-space p-5 transition-colors hover:border-purple/50"
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-soft">
-                      {room.visibility === "public" ? (
-                        <Globe className="h-3.5 w-3.5 text-cyan" />
-                      ) : (
-                        <Lock className="h-3.5 w-3.5 text-purple" />
-                      )}
-                      {room.code}
-                    </span>
-                    <StatusBadge tone="cyan">
-                      {(roleMap[room.id] ?? "viewer").replace("_", "-")}
-                    </StatusBadge>
+            {myRooms.map((room) => {
+              const isHost = room.host_id === user.id;
+              return (
+                <div
+                  key={room.id}
+                  className="group flex flex-col justify-between rounded-2xl border border-border-subtle bg-space p-5 transition-colors hover:border-purple/50"
+                >
+                  <Link href={`/rooms/${room.id}`} className="block">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-soft">
+                        {room.visibility === "public" ? (
+                          <Globe className="h-3.5 w-3.5 text-cyan" />
+                        ) : (
+                          <Lock className="h-3.5 w-3.5 text-purple" />
+                        )}
+                        {room.code}
+                      </span>
+                      <StatusBadge tone="cyan">
+                        {(roleMap[room.id] ?? "viewer").replace("_", "-")}
+                      </StatusBadge>
+                    </div>
+                    <h3 className="mt-3 font-display text-lg font-semibold text-ice group-hover:text-cyan transition-colors">
+                      {room.title}
+                    </h3>
+                    <p className="mt-1 text-sm text-soft line-clamp-2">
+                      {room.description || "Embedded YouTube Sync session."}
+                    </p>
+                  </Link>
+                  <div className="mt-4 flex items-center justify-between gap-2 border-t border-border-subtle/70 pt-3 font-mono text-xs text-soft">
+                    <span>{room.visibility}</span>
+                    <div className="flex items-center gap-2">
+                      {isHost ? (
+                        <DeleteRoomButton
+                          roomId={room.id}
+                          roomTitle={room.title}
+                          variant="inline"
+                        />
+                      ) : null}
+                      <Link
+                        href={`/rooms/${room.id}`}
+                        aria-label={`Open room ${room.title}`}
+                        className="inline-flex items-center gap-1 text-cyan hover:text-mint"
+                      >
+                        <span>Open</span>
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </Link>
+                    </div>
                   </div>
-                  <h3 className="mt-3 font-display text-lg font-semibold text-ice group-hover:text-cyan transition-colors">
-                    {room.title}
-                  </h3>
-                  <p className="mt-1 text-sm text-soft line-clamp-2">
-                    {room.description || "Embedded YouTube Sync session."}
-                  </p>
                 </div>
-                <div className="mt-4 flex items-center justify-between font-mono text-xs text-soft">
-                  <span>{room.visibility}</span>
-                  <ArrowRight className="h-4 w-4 text-cyan" />
-                </div>
-              </Link>
-            ))}
+              );
+            })}
           </div>
         )}
       </section>

@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string; error?: string }>;
+  searchParams: Promise<{ next?: string; error?: string; reason?: string }>;
 }) {
   const params = await searchParams;
   return (
@@ -18,6 +18,7 @@ export default async function LoginPage({
       configured={isSupabaseConfigured()}
       nextPath={params.next}
       initialError={params.error}
+      reason={params.reason}
     />
   );
 }

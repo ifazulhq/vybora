@@ -38,7 +38,8 @@ export default async function PlatformLayout({
                 </code>
                 ){" "}
                 to your local <code className="font-mono">.env.local</code> file,
-                run the Phase 2 SQL migration in Supabase, and restart the server.
+                run the SQL migrations in{" "}
+                <code className="font-mono">supabase/migrations/</code>, and restart the server.
               </p>
             </div>
           </div>
@@ -64,7 +65,7 @@ export default async function PlatformLayout({
   const [{ data: profile }, { count: unreadNotifications }] = await Promise.all([
     supabase
       .from("profiles")
-      .select("display_name, username, status")
+      .select("display_name, username, status, avatar_url")
       .eq("id", user.id)
       .maybeSingle(),
     supabase
@@ -79,6 +80,7 @@ export default async function PlatformLayout({
     String(user.user_metadata?.display_name ?? user.email?.split("@")[0] ?? "Explorer");
   const username = profile?.username ?? null;
   const status: ProfileStatus = profile?.status ?? "online";
+  const avatarUrl = profile?.avatar_url ?? null;
 
   return (
     <PlatformShell
@@ -86,6 +88,7 @@ export default async function PlatformLayout({
       username={username}
       email={user.email ?? ""}
       status={status}
+      avatarUrl={avatarUrl}
       unreadNotifications={unreadNotifications ?? 0}
     >
       {children}

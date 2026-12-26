@@ -37,6 +37,7 @@ import {
 import { YouTubeSyncPlayer } from "@/components/rooms/YouTubeSyncPlayer";
 import { OfficialEmbedPlayer } from "@/components/rooms/OfficialEmbedPlayer";
 import { RoomPollsPanel } from "@/components/rooms/RoomPollsPanel";
+import { DeleteRoomButton } from "@/components/rooms/DeleteRoomButton";
 import { ReportButton } from "@/components/moderation/ReportModal";
 import { LoadingPanel, StatusBadge } from "@/components/ui/StatePatterns";
 import { VirtualCinemaBackdrop } from "@/three/scenes/VirtualCinemaBackdrop";
@@ -325,14 +326,22 @@ export function WatchRoomClient({
           <ReportButton targetType="room" targetId={room.id} label="Report" />
 
           {myRole === "host" ? (
-            <button
-              type="button"
-              onClick={() => void endWatchRoomAction(room.id)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-danger/45 bg-danger/15 px-3 py-1.5 text-xs font-medium text-danger hover:bg-danger/25"
-            >
-              <Power className="h-3.5 w-3.5" />
-              End room
-            </button>
+            <>
+              <button
+                type="button"
+                onClick={() => void endWatchRoomAction(room.id)}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-warning/45 bg-warning/15 px-3 py-1.5 text-xs font-medium text-warning hover:bg-warning/25"
+              >
+                <Power className="h-3.5 w-3.5" />
+                End room
+              </button>
+              <DeleteRoomButton
+                roomId={room.id}
+                roomTitle={room.title}
+                redirectTo="/rooms"
+                variant="header"
+              />
+            </>
           ) : (
             <button
               type="button"

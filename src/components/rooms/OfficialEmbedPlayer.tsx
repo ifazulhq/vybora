@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { AlertCircle, ExternalLink, Film } from "lucide-react";
+import { useAmbientSound } from "@/hooks/useAmbientSound";
 import {
   buildOfficialEmbedUrl,
   parseMediaProviderUrl,
@@ -15,6 +16,7 @@ function getHostnameSnapshot(): string {
 }
 
 export function OfficialEmbedPlayer() {
+  const { enabled: ambientEnabled, setMediaAudioActive } = useAmbientSound();
   const parentHostname = useSyncExternalStore(
     noopSubscribe,
     getHostnameSnapshot,
@@ -41,6 +43,15 @@ export function OfficialEmbedPlayer() {
   const embedUrl = source
     ? buildOfficialEmbedUrl(source, parentHostname)
     : null;
+
+  // Cross-origin Vimeo/Twitch embeds don't expose mute state synchronously,
+  // so automatically pause ambient music while an embed video is loaded.
+  useEffect(() => {
+    setMediaAudioActive("official-embed", Boolean(embedUrl));
+    return () => {
+      setMediaAudioActive("official-embed", false);
+    };
+  }, [embedUrl, setMediaAudioActive]);
 
   return (
     <div className="space-y-3">
@@ -86,7 +97,9 @@ export function OfficialEmbedPlayer() {
         </span>
         <span className="inline-flex items-center gap-1 text-soft">
           <ExternalLink className="h-3 w-3" aria-hidden="true" />
-          Local provider controls · respects DRM &amp; embed permissions
+          {source && ambientEnabled
+            ? "Ambient music auto-muted for embed · Clear to resume"
+            : "Local provider controls · respects DRM & embed permissions"}
         </span>
       </div>
 

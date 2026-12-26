@@ -34,8 +34,7 @@ export interface PreviewRoom {
 }
 
 /**
- * Illustrative concept previews for the Phase 1 landing experience.
- * Explicitly labeled in the UI as concept previews — live rooms arrive in Phases 4–7.
+ * Illustrative concept previews for the Neon Nexus landing experience.
  */
 export const CONCEPT_ROOMS: readonly PreviewRoom[] = [
   {
@@ -85,10 +84,10 @@ export const COMMUNITY_PILLARS = [
   },
 ] as const;
 
-export const PHASE_ROADMAP_BADGES = [
-  { phase: "P1", label: "Brand & Neon Nexus Landing", status: "active" },
-  { phase: "P2", label: "Auth & Profiles (Supabase)", status: "planned" },
-  { phase: "P3", label: "Friends, Communities & Chat", status: "planned" },
-  { phase: "P4", label: "Synced YouTube Watch Rooms", status: "planned" },
-  { phase: "P5", label: "LiveKit Screen Share & Load Test", status: "planned" },
+export const NEXUS_CAPABILITIES = [
+  { code: "SYNC", label: "Official YouTube Watch Rooms", accent: "purple" },
+  { code: "EMBEDS", label: "Vimeo & Twitch Official Embeds", accent: "gold" },
+  { code: "SFU", label: "Adaptive Screen Share & Voice", accent: "cyan" },
+  { code: "3D", label: "Virtual Cinema & Voxel Lounge", accent: "pink" },
+  { code: "SOCIAL", label: "Communities, DMs, Events & Polls", accent: "mint" },
 ] as const;

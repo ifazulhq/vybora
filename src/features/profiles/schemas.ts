@@ -24,6 +24,12 @@ export const profileUpdateSchema = z.object({
   profileVisibility: z.enum(["public", "friends", "private"]),
   activityVisibility: z.enum(["public", "friends", "hidden"]),
   presenceVisible: z.boolean(),
+  avatarUrl: z
+    .string()
+    .trim()
+    .max(500, "Avatar URL is too long.")
+    .optional()
+    .nullable(),
 });
 
 export const preferencesUpdateSchema = z.object({

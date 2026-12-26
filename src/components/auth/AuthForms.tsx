@@ -183,10 +183,12 @@ export function LoginForm({
   configured,
   nextPath,
   initialError,
+  reason,
 }: {
   configured: boolean;
   nextPath?: string;
   initialError?: string;
+  reason?: string;
 }) {
   const [state, action, pending] = useActionState(signInAction, INITIAL_STATE);
 
@@ -213,6 +215,22 @@ export function LoginForm({
         </>
       }
     >
+      {reason === "auth_required" && state.status === "idle" && !queryErrorMessage ? (
+        <div
+          role="note"
+          className="mb-4 flex items-start gap-2.5 rounded-xl border border-cyan/35 bg-cyan/10 p-3 text-xs leading-relaxed text-ice"
+        >
+          <Info className="mt-0.5 h-4 w-4 shrink-0 text-cyan" aria-hidden="true" />
+          <span>
+            Please sign in or{" "}
+            <Link href="/signup" className="font-semibold text-cyan hover:underline">
+              create an account
+            </Link>{" "}
+            first to enter the dashboard and operate VYBORA features.
+          </span>
+        </div>
+      ) : null}
+
       {queryErrorMessage && state.status === "idle" ? (
         <FormFeedback state={{ status: "error", message: queryErrorMessage }} />
       ) : (

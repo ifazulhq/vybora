@@ -17,6 +17,7 @@ import {
   Wifi,
   WifiOff,
 } from "lucide-react";
+import { useAmbientSound } from "@/hooks/useAmbientSound";
 
 type QualityPreset = "480p15" | "720p30" | "1080p30";
 
@@ -38,7 +39,9 @@ export function ScreenSharePanel({
   roomId,
   canPublishScreen,
 }: ScreenSharePanelProps) {
+  const { setMediaAudioActive } = useAmbientSound();
   const videoRef = useRef<HTMLVideoElement>(null);
+  const audioContainerRef = useRef<HTMLDivElement>(null);
   const roomRef = useRef<Room | null>(null);
 
   const [connState, setConnState] = useState<
@@ -48,6 +51,7 @@ export function ScreenSharePanel({
   const [isUnconfigured, setIsUnconfigured] = useState(false);
   const [isSharing, setIsSharing] = useState(false);
   const [hasRemoteShare, setHasRemoteShare] = useState(false);
+  const [hasRemoteAudio, setHasRemoteAudio] = useState(false);
   const [qualityLabel, setQualityLabel] = useState<string>("—");
   const [preset, setPreset] = useState<QualityPreset>("720p30");
   const [shareAudio, setShareAudio] = useState(true);
@@ -59,9 +63,20 @@ export function ScreenSharePanel({
     }
     setIsSharing(false);
     setHasRemoteShare(false);
+    setHasRemoteAudio(false);
+    if (audioContainerRef.current) {
+      audioContainerRef.current.innerHTML = "";
+    }
     setConnState("idle");
     setQualityLabel("—");
   }, []);
+
+  useEffect(() => {
+    setMediaAudioActive("screen-share-audio", hasRemoteAudio);
+    return () => {
+      setMediaAudioActive("screen-share-audio", false);
+    };
+  }, [hasRemoteAudio, setMediaAudioActive]);
 
   useEffect(() => {
     return () => {
@@ -116,6 +131,7 @@ export function ScreenSharePanel({
           setConnState("idle");
           setIsSharing(false);
           setHasRemoteShare(false);
+          setHasRemoteAudio(false);
         }
       });
 
@@ -131,12 +147,27 @@ export function ScreenSharePanel({
           track.attach(videoRef.current);
           setHasRemoteShare(true);
         }
+        if (
+          track.source === Track.Source.ScreenShareAudio &&
+          audioContainerRef.current
+        ) {
+          const el = track.attach();
+          el.dataset.trackSid = track.sid ?? "";
+          audioContainerRef.current.appendChild(el);
+          setHasRemoteAudio(true);
+        }
       });
 
       lkRoom.on(RoomEvent.TrackUnsubscribed, (track: RemoteTrack) => {
         if (track.source === Track.Source.ScreenShare) {
           track.detach();
           setHasRemoteShare(false);
+        }
+        if (track.source === Track.Source.ScreenShareAudio) {
+          track.detach().forEach((el) => el.remove());
+          setHasRemoteAudio(
+            Boolean(audioContainerRef.current?.childElementCount)
+          );
         }
       });
 
@@ -212,6 +243,8 @@ export function ScreenSharePanel({
 
   return (
     <div className="space-y-3">
+      {/* Hidden sink for remote screen-share tab/system audio */}
+      <div ref={audioContainerRef} className="hidden" aria-hidden="true" />
       {/* Screen-share viewport */}
       <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-cyan/35 bg-void cyan-edge">
         <video

@@ -21,6 +21,7 @@ import {
   VideoOff,
 } from "lucide-react";
 import { StatusBadge } from "@/components/ui/StatePatterns";
+import { useAmbientSound } from "@/hooks/useAmbientSound";
 
 const MAX_VIDEO_SUBSCRIPTIONS = 6;
 
@@ -100,6 +101,7 @@ export function VoiceVideoLounge({
   channelId,
   title = "Voice & Video Lounge",
 }: VoiceVideoLoungeProps) {
+  const { setMediaAudioActive } = useAmbientSound();
   const roomRef = useRef<Room | null>(null);
   const audioContainerRef = useRef<HTMLDivElement>(null);
 
@@ -120,6 +122,14 @@ export function VoiceVideoLounge({
   const [selectedMic, setSelectedMic] = useState<string>("");
   const [selectedCam, setSelectedCam] = useState<string>("");
   const [diagStatus, setDiagStatus] = useState<string | null>(null);
+
+  // Mute ambient background music while connected to a live voice/video lounge
+  useEffect(() => {
+    setMediaAudioActive("voice-lounge", connState === "connected");
+    return () => {
+      setMediaAudioActive("voice-lounge", false);
+    };
+  }, [connState, setMediaAudioActive]);
 
   const syncParticipants = useCallback((lkRoom: Room, speakers?: Set<string>) => {
     const speakingIds = speakers ?? activeSpeakers;
