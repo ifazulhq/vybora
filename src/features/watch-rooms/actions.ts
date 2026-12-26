@@ -3,6 +3,7 @@
 import crypto from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { checkRateLimit } from "@/lib/rate-limit";
 import type { ActionState } from "@/features/auth/actions";
@@ -308,6 +309,61 @@ export async function endWatchRoomAction(roomId: string): Promise<void> {
   revalidatePath("/rooms");
   revalidatePath(`/rooms/${roomId}`);
   redirect("/rooms");
+}
+
+const roomIdSchema = z.string().uuid();
+
+export async function deleteWatchRoomAction(
+  roomId: string
+): Promise<{ ok: boolean; error?: string }> {
+  const parsed = roomIdSchema.safeParse(roomId);
+  if (!parsed.success) {
+    return { ok: false, error: "Invalid watch room ID." };
+  }
+
+  const supabase = await createClient();
+  if (!supabase) {
+    return { ok: false, error: "Supabase is not configured in .env.local." };
+  }
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) {
+    return { ok: false, error: "Sign in to delete a watch room." };
+  }
+
+  const { data: deleted, error } = await supabase
+    .from("watch_rooms")
+    .delete()
+    .eq("id", parsed.data)
+    .eq("host_id", user.id)
+    .select("id")
+    .maybeSingle();
+
+  if (error) {
+    const needsMigration =
+      error.code === "42501" ||
+      error.message.toLowerCase().includes("permission denied");
+    return {
+      ok: false,
+      error: needsMigration
+        ? "Host delete permission isn't enabled yet. Run supabase/migrations/20261226000008_avatars_and_room_delete.sql in Supabase SQL Editor."
+        : error.message,
+    };
+  }
+
+  if (!deleted) {
+    return {
+      ok: false,
+      error: "Only the room host can delete this watch room (or it was already removed).",
+    };
+  }
+
+  revalidatePath("/rooms");
+  revalidatePath("/discover");
+  revalidatePath("/dashboard");
+  return { ok: true };
 }
 
 export async function sendRoomMessageAction(

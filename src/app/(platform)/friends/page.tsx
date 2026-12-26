@@ -10,6 +10,7 @@ import {
 import { AddFriendForm } from "@/components/social/AddFriendForm";
 import { ReportButton } from "@/components/moderation/ReportModal";
 import { EmptyState, StatusBadge } from "@/components/ui/StatePatterns";
+import { UserAvatar } from "@/components/profile/UserAvatar";
 import type { ProfileRow } from "@/types/database";
 
 export const metadata: Metadata = {
@@ -62,13 +63,13 @@ export default async function FriendsPage() {
 
   let profiles: Pick<
     ProfileRow,
-    "id" | "username" | "display_name" | "status" | "presence_visible"
+    "id" | "username" | "display_name" | "avatar_url" | "status" | "presence_visible"
   >[] = [];
 
   if (lookupIds.length > 0) {
     const { data } = await supabase
       .from("profiles")
-      .select("id, username, display_name, status, presence_visible")
+      .select("id, username, display_name, avatar_url, status, presence_visible")
       .in("id", lookupIds);
     profiles = data ?? [];
   }
@@ -167,8 +168,12 @@ export default async function FriendsPage() {
                   className="flex items-center justify-between gap-3 rounded-xl border border-border-subtle bg-space p-4"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-purple/40 bg-purple/20 font-display text-sm font-bold text-ice">
-                      {(friend?.display_name || "?").slice(0, 1).toUpperCase()}
+                    <div className="relative shrink-0">
+                      <UserAvatar
+                        src={friend?.avatar_url ?? null}
+                        name={friend?.display_name || "?"}
+                        size="md"
+                      />
                       <span
                         className={`absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-space ${
                           STATUS_DOT[visibleStatus] ?? "bg-soft"

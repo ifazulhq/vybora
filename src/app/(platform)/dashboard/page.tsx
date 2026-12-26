@@ -16,6 +16,7 @@ import {
 import { createClient } from "@/lib/supabase/server";
 import { StatusBadge } from "@/components/ui/StatePatterns";
 import { VoxelPulseBanner } from "@/components/brand/VoxelPulseBanner";
+import { UserAvatar } from "@/components/profile/UserAvatar";
 import { VoxelTiltCard, type VoxelAccent } from "@/components/ui/VoxelTiltCard";
 
 export const metadata: Metadata = {
@@ -110,7 +111,7 @@ export default async function DashboardPage() {
   const { data: profile } = await supabase
     .from("profiles")
     .select(
-      "username, display_name, bio, status, profile_visibility, activity_visibility, presence_visible, onboarding_completed"
+      "username, display_name, bio, avatar_url, status, profile_visibility, activity_visibility, presence_visible, onboarding_completed"
     )
     .eq("id", user.id)
     .maybeSingle();
@@ -121,17 +122,31 @@ export default async function DashboardPage() {
     <div className="space-y-7">
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <StatusBadge tone="cyan">
-            <span className="h-1.5 w-1.5 bg-mint animate-pixel-shimmer" />
-            Neon Nexus · Online
-          </StatusBadge>
-          <h1 className="mt-3 font-display text-4xl font-bold tracking-tight text-ice">
-            Welcome, {profile?.display_name || user.email?.split("@")[0] || "Explorer"}
-          </h1>
-          <p className="mt-1.5 text-sm text-soft">
-            Your portal identity is synced and secured with Row Level Security.
-          </p>
+        <div className="flex items-start gap-4">
+          <Link
+            href="/settings"
+            title="Change profile picture or avatar"
+            className="hidden sm:block transition-transform duration-150 hover:-translate-y-0.5"
+          >
+            <UserAvatar
+              src={profile?.avatar_url ?? null}
+              name={profile?.display_name || user.email?.split("@")[0] || "Explorer"}
+              size="lg"
+              className="border-cyan/60 shadow-[4px_4px_0_0_rgba(0,213,255,0.22)]"
+            />
+          </Link>
+          <div>
+            <StatusBadge tone="cyan">
+              <span className="h-1.5 w-1.5 bg-mint animate-pixel-shimmer" />
+              Neon Nexus · Online
+            </StatusBadge>
+            <h1 className="mt-3 font-display text-4xl font-bold tracking-tight text-ice">
+              Welcome, {profile?.display_name || user.email?.split("@")[0] || "Explorer"}
+            </h1>
+            <p className="mt-1.5 text-sm text-soft">
+              Your portal identity is synced and secured with Row Level Security.
+            </p>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">

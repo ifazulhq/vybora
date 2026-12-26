@@ -65,7 +65,7 @@ export default async function PlatformLayout({
   const [{ data: profile }, { count: unreadNotifications }] = await Promise.all([
     supabase
       .from("profiles")
-      .select("display_name, username, status")
+      .select("display_name, username, status, avatar_url")
       .eq("id", user.id)
       .maybeSingle(),
     supabase
@@ -80,6 +80,7 @@ export default async function PlatformLayout({
     String(user.user_metadata?.display_name ?? user.email?.split("@")[0] ?? "Explorer");
   const username = profile?.username ?? null;
   const status: ProfileStatus = profile?.status ?? "online";
+  const avatarUrl = profile?.avatar_url ?? null;
 
   return (
     <PlatformShell
@@ -87,6 +88,7 @@ export default async function PlatformLayout({
       username={username}
       email={user.email ?? ""}
       status={status}
+      avatarUrl={avatarUrl}
       unreadNotifications={unreadNotifications ?? 0}
     >
       {children}

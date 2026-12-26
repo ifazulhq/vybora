@@ -23,6 +23,7 @@ import { signOutAction } from "@/features/auth/actions";
 import { VyboraWordmark } from "@/components/brand/VyboraLogo";
 import { VoxelRouteTransition } from "@/components/navigation/VoxelRouteTransition";
 import { SoundToggleButton } from "@/components/audio/SoundToggleButton";
+import { UserAvatar } from "@/components/profile/UserAvatar";
 import { SidebarVoxelBackdrop } from "@/three/scenes/SidebarVoxelBackdrop";
 import type { ProfileStatus } from "@/types/database";
 
@@ -31,6 +32,7 @@ interface PlatformShellProps {
   username: string | null;
   email: string;
   status: ProfileStatus;
+  avatarUrl?: string | null;
   unreadNotifications?: number;
   children: React.ReactNode;
 }
@@ -118,6 +120,7 @@ function SidebarContent({
   username,
   email,
   status,
+  avatarUrl,
   activePath,
   unreadNotifications,
   onSelectRoute,
@@ -127,6 +130,7 @@ function SidebarContent({
   username: string | null;
   email: string;
   status: ProfileStatus;
+  avatarUrl: string | null;
   activePath: string;
   unreadNotifications: number;
   onSelectRoute: (href: string) => void;
@@ -260,8 +264,12 @@ function SidebarContent({
       <div className="relative z-10 space-y-2.5 border-t border-ice/12 bg-void/80 p-3 backdrop-blur-xs">
         <SoundToggleButton variant="panel" />
         <div className="flex items-center gap-2.5 border border-ice/20 bg-space/90 px-2.5 py-2">
-          <div className="relative flex h-8 w-8 shrink-0 items-center justify-center border-2 border-purple/60 bg-purple/25 font-display text-sm font-bold text-ice">
-            {(displayName || email).slice(0, 1).toUpperCase()}
+          <div className="relative shrink-0">
+            <UserAvatar
+              src={avatarUrl}
+              name={displayName || email}
+              size="sm"
+            />
             <span
               className={`absolute -bottom-1 -right-1 h-2.5 w-2.5 border-2 border-void ${STATUS_DOT[status]}`}
               aria-label={`Status: ${status}`}
@@ -296,6 +304,7 @@ export function PlatformShell({
   username,
   email,
   status,
+  avatarUrl = null,
   unreadNotifications = 0,
   children,
 }: PlatformShellProps) {
@@ -336,6 +345,7 @@ export function PlatformShell({
             username={username}
             email={email}
             status={status}
+            avatarUrl={avatarUrl}
             activePath={activePath}
             unreadNotifications={unreadNotifications}
             onSelectRoute={handleSelectRoute}
@@ -351,6 +361,7 @@ export function PlatformShell({
               username={username}
               email={email}
               status={status}
+              avatarUrl={avatarUrl}
               activePath={activePath}
               unreadNotifications={unreadNotifications}
               onSelectRoute={handleSelectRoute}
