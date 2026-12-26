@@ -2,6 +2,8 @@
 
 > **ENTER YOUR WORLD.**
 
+**Live Demo:** [https://vybora-taupe.vercel.app](https://vybora-taupe.vercel.app)
+
 A full-stack social entertainment platform set in **Neon Nexus** — bringing friends and communities together to watch synchronized video, share screens, join voice/video lounges, chat in real time, and explore an animated 3D isometric voxel world.
 
 ---
